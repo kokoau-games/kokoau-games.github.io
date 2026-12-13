@@ -5,8 +5,8 @@ import svgr from "vite-plugin-svgr";
 
 // https://astro.build/config
 export default defineConfig({
-	// GitHub Pages of the "kokoau" organization (repo kokoau.github.io). Change if you use a custom domain.
-	site: "https://kokoau.github.io",
+	// GitHub Pages of the "kokoau-games" organization (repo kokoau-games.github.io). Change if you use a custom domain.
+	site: "https://kokoau-games.github.io",
 	trailingSlash: "never",
 	scopedStyleStrategy: "attribute",
 	build: {

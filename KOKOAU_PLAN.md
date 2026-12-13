@@ -8,7 +8,7 @@ detail hry (/games/zasah, /games/sky-pilot-3d, /games/ticho), Devlog (2 články
 ## Ešte treba (rozhodnutie autora)
 - Ticho: nahradiť zástupný obrázok (src/assets/images/games/ticho/capsule.jpg) skutočným screenshotom.
 - Dátumy článkov v src/content/posts/ sú zatiaľ 2026-12-13 – upraviť podľa skutočnosti.
-- Doména: astro.config.mjs `site` je zatiaľ https://kokoau.github.io (zmeniť po nasadení).
+- Doména: astro.config.mjs `site` = https://kokoau-games.github.io (zmeniť pri vlastnej doméne).
 - Nasadenie: GitHub Pages alebo Netlify (`npm run build` → `dist/`), pridať vlastný `origin`.
 - Voliteľne: slovenská verzia (/sk/), ďalšie sociálne siete do src/data/social.json.
 - Nič nie je commitnuté.

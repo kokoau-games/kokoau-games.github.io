@@ -25,7 +25,7 @@ describe("getPagePath", () => {
 
 describe("getCanonicalURL", () => {
 	it("resolves the page path against the configured site", () => {
-		expect(getCanonicalURL("/faq.html")).toBe("https://kokoau.github.io/faq");
-		expect(getCanonicalURL("/index.html")).toBe("https://kokoau.github.io/");
+		expect(getCanonicalURL("/faq.html")).toBe("https://kokoau-games.github.io/faq");
+		expect(getCanonicalURL("/index.html")).toBe("https://kokoau-games.github.io/");
 	});
 });
