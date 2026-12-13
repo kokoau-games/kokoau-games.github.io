@@ -3,27 +3,27 @@ import PageLayout from '../layouts/PageLayout.astro';
 
 import GameCard from '../components/GameCard.astro';
 
-import postboundImage from '../assets/images/games/postbound/capsule.png';
-import adelkriegImage from '../assets/images/games/adelkrieg/capsule.png';
-
 import company from '../data/company.json';
-import postbound from '../data/games/postbound.json';
+import social from '../data/social.json';
+import games from '../data/games.json';
+import { getGameDetails } from '../data/gameDetails';
+
+const released = games.filter((g) => g.status === 'Released');
+const upcoming = games.filter((g) => g.status !== 'Released');
 ---
 
-<PageLayout title='Games' description=`Games developed by ${company.name}.`>
+<PageLayout title='Games' description=`Games made by ${company.name}.`>
 	<Fragment slot="page-header">Games</Fragment>
 	<article slot="page-content">
 		<h2>Released</h2>
 		<ul class="game-grid" role="list">
-			<GameCard href="/games/postbound" title="Postbound!" image={postboundImage} body=`${postbound.name} is a 2D arcade-style mail sorting game following your journey as a novice postal worker.`/>
+			{released.map((g) => <GameCard href={`/games/${g.slug}`} title={g.name} image={getGameDetails(g.slug).capsule} body={g.short} tag={g.platforms.join(' · ')}/>)}
 		</ul>
-		<h2>Upcoming</h2>
+		<h2>In development</h2>
 		<ul class="game-grid" role="list">
-			<GameCard href="https://adelkrieg.com" title="Adelkrieg" image={adelkriegImage} body=`Re-releases 2026. Adelkrieg is a conflict simulator that allows you to play out scenarios on a variety of maps.`/>
-			<GameCard href="" title="Project Artemis" body=`Still under heavy development. Check back later this year!`/>
+			{upcoming.map((g) => <GameCard href={`/games/${g.slug}`} title={g.name} image={getGameDetails(g.slug).capsule} body={g.short} tag={g.status}/>)}
 		</ul>
-		<!--<h2>Released</h2>
-		<p><i>Nothing yet.</i></p>-->
+		<p>All released games are on <a href={social.itchURL}>itch.io</a>.</p>
 	</article>
 </PageLayout>
 
@@ -32,10 +32,9 @@ import postbound from '../data/games/postbound.json';
 .game-grid {
 	display: flex;
 	flex-wrap: wrap;
-	margin: 0;
+	margin: 0 0 1rem;
 	padding: 0;
 }
-
 
 p {
 	margin-top: 0.5rem;

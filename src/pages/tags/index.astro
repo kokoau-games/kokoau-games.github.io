@@ -8,7 +8,7 @@ import company from '../../data/company.json';
 const allPosts = await getCollection("posts", ({ data }) => import.meta.env.PROD ? !data.draft : true);
 const uniqueTags = [...new Set(allPosts.map((post) => post.data.tags).flat())];
 ---
-<BaseLayout title=`Tags | ${company.name} Blog` description=`All tags for ${company.name} blog posts.`>
+<BaseLayout title=`Tags | ${company.name} Devlog` description=`All tags for ${company.name} devlog posts.`>
 	<div class="wrapper">
 		<h1>All tags</h1>
 		<div class="tags">

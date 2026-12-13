@@ -5,25 +5,19 @@ import company from '../data/company.json';
 import social from '../data/social.json';
 ---
 
-<PageLayout title='Contact' description=`Contact methods for ${company.name}.`>
+<PageLayout title='Contact' description={`How to reach ${company.name}.`}>
 	<Fragment slot="page-header">Contact</Fragment>
 	<article slot="page-content">
-		<h2>General Inquiries</h2>
-		<p>For general inquiries, please contact us at <a href=`mailto:${company.contactEmail}`>{company.contactEmail}</a>.</p>
-		<p>For privacy inquiries, please contact us at <a href=`mailto:${company.privacyEmail}`>{company.privacyEmail}</a>.</p>
-		<p>For other legal inquiries, please contact us at <a href=`mailto:${company.legalInquiryEmail}`>{company.legalInquiryEmail}</a>.</p>
-		<p>For more informal inquiries, you may contact us via our social media accounts or via <a href={social.discordURL}>Discord</a>.</p>
-		<h2>Social Media</h2>
-		<p>We are available on the following social media platforms:</p>
+		<h2>Players</h2>
+		<p>Found a bug or have an idea? Leave a comment on the game's <a href={social.itchURL}>itch.io page</a>. Every comment gets read.</p>
+
+		<h2>Press and creators</h2>
+		<p>You are welcome to stream, record and write about our games. Each <a href="/games">game page</a> has a factsheet and screenshots you can use. To get in touch, message <a href={social.itchProfileURL}>{company.name} on itch.io</a>.</p>
+
+		<h2>Follow</h2>
 		<ul>
-			<li><a href={social.youtubeURL}>YouTube</a></li>
-			<li><a href={social.twitchURL}>Twitch</a></li>
-			<li><a href={social.blueskyURL}>Bluesky</a></li>
-			<li><a href={social.discordURL}>Discord</a></li>
+			<li><a href={social.itchURL}>itch.io</a>: follow to get notified about new games and updates</li>
+			<li><a href="/rss.xml">RSS feed</a> of the devlog</li>
 		</ul>
-		<p>Follow us on social media to stay up-to-date on all of our latest happenings.</p>
-		<h2>Newsletter</h2>
-		<p>You can sign up for our newsletter <a href={social.newsletterURL}>via this form</a>.</p>
-		<p>If you would like to be removed from our newsletter, please send a request to <a href=`mailto:${company.privacyEmail}`>{company.privacyEmail}</a>.</p>
 	</article>
 </PageLayout>

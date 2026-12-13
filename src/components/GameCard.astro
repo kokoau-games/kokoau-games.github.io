@@ -9,14 +9,16 @@ interface Props {
 	title: string;
 	body: string;
 	image?: ImageMetadata;
+	tag?: string;
 }
 
-const { href, title, body, image = missingImage } = Astro.props;
+const { href, title, body, image = missingImage, tag } = Astro.props;
 ---
 <li class="game-card">
 	<a href={href}>
 		<div class="capsule-container">
-			<Image class="capsule-image" src={image} alt="Game capsule image" />
+			<Image class="capsule-image" src={image} alt={`${title} key art`} width={740} />
+			{tag && <span class="tag">{tag}</span>}
 		</div>
 		<div class="info-container">
 			<h3>{title}</h3>
@@ -34,8 +36,7 @@ const { href, title, body, image = missingImage } = Astro.props;
 
 	width: 370px;
 	max-width: calc(100% - 16px); // Shrink to fit narrow screens (minus the 8px margins)
-	height: 265px;
-	max-height: 265px;
+	min-height: 265px;
 
 	overflow: hidden;
 	border-radius: var(--radius-lg);
@@ -68,6 +69,7 @@ const { href, title, body, image = missingImage } = Astro.props;
 }
 
 .capsule-container {
+	position: relative;
 	width: 100%;
 	aspect-ratio: 370 / 172; // Scales with the card, 370x172 at full size
 	flex-shrink: 0;
@@ -125,6 +127,20 @@ const { href, title, body, image = missingImage } = Astro.props;
 		font-size: 0.8rem !important;
 		color: var(--sys-color-on-surface-variant);
 	}
+}
+
+.tag {
+	position: absolute;
+	left: 8px;
+	bottom: 8px;
+	padding: 2px 8px;
+	border-radius: var(--radius-sm, 4px);
+	background: rgba(0, 0, 0, 0.75);
+	color: #f2c14e;
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
 }
 
 </style>

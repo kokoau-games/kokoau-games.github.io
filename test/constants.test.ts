@@ -5,7 +5,7 @@ import { getCanonicalURL, getPagePath } from "@/constants";
 describe("getPagePath", () => {
 	it("drops the .html extension a built page carries", () => {
 		expect(getPagePath("/faq.html")).toBe("/faq");
-		expect(getPagePath("/games/postbound.html")).toBe("/games/postbound");
+		expect(getPagePath("/games/zasah.html")).toBe("/games/zasah");
 	});
 
 	it("maps an index page to its folder", () => {
@@ -25,7 +25,7 @@ describe("getPagePath", () => {
 
 describe("getCanonicalURL", () => {
 	it("resolves the page path against the configured site", () => {
-		expect(getCanonicalURL("/faq.html")).toBe("https://adelheid.org/faq");
-		expect(getCanonicalURL("/index.html")).toBe("https://adelheid.org/");
+		expect(getCanonicalURL("/faq.html")).toBe("https://kokoau.github.io/faq");
+		expect(getCanonicalURL("/index.html")).toBe("https://kokoau.github.io/");
 	});
 });

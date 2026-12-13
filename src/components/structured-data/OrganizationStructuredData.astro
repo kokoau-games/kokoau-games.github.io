@@ -1,24 +1,20 @@
 ---
 import company from '../../data/company.json';
+import social from '../../data/social.json';
 
-const schema = 	{
-		"@context": "https://schema.org",
-		"@type": "Organization",
-		"name": `${company.legalName}`,
-		"description": `${company.name} is an independent game and software development studio.`,
-		"url": `${Astro.site}`,
-		"logo": `${Astro.site}favicon.png`,
-		"email": `${company.contactEmail}`,
-		"founder": "Aaron Yoder",
-		"foundingDate": "2024-01-01",
-		"foundingLocation": {
-			"@type": "PostalAddress",
-			"addressRegion": "Ohio",
-			"addressCountry": {
-				"@type": "Country",
-				"name": "United States"
-			}
-		}
+const schema = {
+	"@context": "https://schema.org",
+	"@type": "Organization",
+	"name": company.name,
+	"description": `${company.name} is an independent game studio from ${company.country}.`,
+	"url": `${Astro.site}`,
+	"logo": `${Astro.site}favicon.png`,
+	"sameAs": [social.itchURL],
+	"foundingDate": `${company.foundingYear}`,
+	"foundingLocation": {
+		"@type": "Place",
+		"address": { "@type": "PostalAddress", "addressCountry": "SK" }
+	}
 };
 ---
 <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />

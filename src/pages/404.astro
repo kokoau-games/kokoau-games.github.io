@@ -4,11 +4,11 @@ import ErrorLayout from '../layouts/ErrorLayout.astro';
 import company from '../data/company.json';
 ---
 
-<ErrorLayout title=`${company.name} | 404`` description="An indie game and software development studio.">
+<ErrorLayout title=`${company.name} | 404`` description="Page not found.">
 	<div class="not-found-container">
 		<div class="not-found-content">
 			<h1>404</h1>
-			<p>There's nothing<br>to see here.</p>
+			<p>Signal lost.<br><a href="/">Back to base</a></p>
 		</div>
 	</div>
 </ErrorLayout>

@@ -5,23 +5,10 @@ import svgr from "vite-plugin-svgr";
 
 // https://astro.build/config
 export default defineConfig({
-	site: "https://adelheid.org",
+	// GitHub Pages of the "kokoau" organization (repo kokoau.github.io). Change if you use a custom domain.
+	site: "https://kokoau.github.io",
 	trailingSlash: "never",
 	scopedStyleStrategy: "attribute",
-	redirects: {
-		"/assets/images/icons/favicons/favicon.png": {
-			status: 301,
-			destination: "/favicon.png"
-		},
-		"/privacy-policy": {
-			status: 301,
-			destination: "/privacy"
-		},
-		"/software": {
-			status: 301,
-			destination: "/projects"
-		}
-	},
 	build: {
 		format: "file"
 	},

@@ -1,2 +1,0 @@
-#!/usr/bin/env sh
-./node_modules/.bin/lint-staged --max-arg-length=6000 --hide-unstaged

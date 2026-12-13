@@ -24,8 +24,8 @@ const posts = await getCollection("posts", ({ data }) => import.meta.env.PROD ? 
 const pageCount: number = Math.ceil(posts.length / blogPaginationSize);
 ---
 
-<PageLayout title=`Blog - Page ${page.currentPage}` description=`The official ${company.name} blog.`>
-	<Fragment slot="page-header">Blog</Fragment>
+<PageLayout title=`Devlog - Page ${page.currentPage}` description=`News and behind-the-scenes posts from ${company.name}.`>
+	<Fragment slot="page-header">Devlog</Fragment>
 	<article slot="page-content">
 		<div>
 			<ul>

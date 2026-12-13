@@ -16,10 +16,10 @@ const postsToDisplay = posts.slice(0, blogPaginationSize);
 const pageCount: number = Math.ceil(posts.length / blogPaginationSize);
 ---
 
-<PageLayout title='Blog' description=`The official ${company.name} blog.`>
-	<Fragment slot="page-header">Blog</Fragment>
+<PageLayout title='Devlog' description=`News and behind-the-scenes posts from ${company.name}.`>
+	<Fragment slot="page-header">Devlog</Fragment>
 	<article slot="page-content">
-		<p class="tagline">Welcome to the {company.name} blog! You can find all of our blog posts on this page.</p>
+		<p class="tagline">News, releases and behind-the-scenes notes from {company.name}.</p>
 		<div>
 			<ul>
 				{

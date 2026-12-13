@@ -5,8 +5,8 @@ import company from "../data/company.json";
 export async function GET(context) {
 	const posts = await getCollection("posts", ({ data }) => (import.meta.env.PROD ? !data.draft : true));
 	return rss({
-		title: `${company.name} | Blog`,
-		description: "A feed of the latest posts from our blog.",
+		title: `${company.name} | Devlog`,
+		description: "News and devlog posts from the KOKOAU indie game studio.",
 		site: context.site,
 		items: posts.map((post) => ({
 			title: post.data.title,

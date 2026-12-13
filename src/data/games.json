@@ -1,0 +1,41 @@
+[
+	{
+		"slug": "zasah",
+		"name": "Zásah Sklad 7",
+		"altName": "Zásah Bodycam",
+		"status": "Released",
+		"genre": "Tactical shooter, horror",
+		"platforms": ["Web browser", "Android"],
+		"tech": "Three.js (Godot 4 port in progress)",
+		"languages": ["English", "Slovak"],
+		"price": "Free · Deluxe Pack $2.99",
+		"short": "A realistic bodycam shooter. Breach with your squad, rescue the hostages and survive the night.",
+		"itchURL": "https://kokoau.itch.io/zsah-sklad-7",
+		"extraURL": "https://kokoau.itch.io/deluxe-bundle",
+		"extraLabel": "Deluxe Pack",
+		"playURL": "https://claude.ai/artifact/ERxdT5XtJsoSqFQgumTzJK"
+	},
+	{
+		"slug": "sky-pilot-3d",
+		"name": "Sky Pilot 3D",
+		"status": "Released",
+		"genre": "Flight simulator",
+		"platforms": ["Windows", "Android"],
+		"tech": "Three.js",
+		"languages": ["English", "Slovak"],
+		"price": "Free",
+		"short": "Fly the Tatras, land on a carrier, break the sound barrier. A 3D flight sim for PC and Android.",
+		"itchURL": "https://kokoau.itch.io/sky-pilot-3d"
+	},
+	{
+		"slug": "ticho",
+		"name": "Ticho",
+		"status": "In development",
+		"genre": "Stealth horror",
+		"platforms": ["Web browser"],
+		"tech": "Three.js",
+		"languages": ["Slovak"],
+		"price": "TBA",
+		"short": "The town is empty after dark. Almost. Blind creatures hear every step and every shot. Find three fuel cans and get out."
+	}
+]
