@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import { getCollection } from 'astro:content';
+import { getDevlogEntries } from '../lib/devlog';
 
 import BaseLayout from '../layouts/BaseLayout.astro';
 import GameCard from '../components/GameCard.astro';
@@ -17,9 +17,7 @@ import { getGameDetails } from '../data/gameDetails';
 
 const featured = games.find((g) => g.slug === 'zasah')!;
 
-const posts = (await getCollection('posts', ({ data }) => (import.meta.env.PROD ? !data.draft : true)))
-	.sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
-	.slice(0, 3);
+const posts = (await getDevlogEntries()).slice(0, 3);
 ---
 
 <BaseLayout title={`${company.name} | Indie game studio`} description={company.tagline}>
@@ -51,10 +49,10 @@ const posts = (await getCollection('posts', ({ data }) => (import.meta.env.PROD 
 				<ul class="news" role="list">
 					{posts.map((post) => (
 						<li>
-							<a href={`/blog/${post.id}`}>
-								<time datetime={post.data.pubDate.toISOString()}>{post.data.pubDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: post.data.timeZone })}</time>
-								<strong>{post.data.title}</strong>
-								<span>{post.data.summary}</span>
+							<a href={post.href}>
+								<time datetime={post.date.toISOString()}>{post.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: post.timeZone })}{post.itchGame && ` · ${post.itchGame} on itch.io ↗`}</time>
+								<strong>{post.title}</strong>
+								<span>{post.summary}</span>
 							</a>
 						</li>
 					))}

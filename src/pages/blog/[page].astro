@@ -1,7 +1,7 @@
 ---
 import type { GetStaticPaths } from "astro";
 
-import { getCollection } from 'astro:content';
+import { getDevlogEntries } from '../../lib/devlog';
 
 import { blogPaginationSize } from '../../constants.ts';
 
@@ -12,14 +12,13 @@ import Pagination from '../../components/Pagination.astro';
 import company from '../../data/company.json';
 
 export const getStaticPaths = (async ({ paginate }) => {
-	const posts = await getCollection("posts", ({ data }) => import.meta.env.PROD ? !data.draft : true);
-	const sortedPosts = posts.sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
-	return paginate(sortedPosts, { pageSize: blogPaginationSize });
+	const posts = await getDevlogEntries();
+	return paginate(posts, { pageSize: blogPaginationSize });
 }) satisfies GetStaticPaths;
 
 const { page } = Astro.props;
 
-const posts = await getCollection("posts", ({ data }) => import.meta.env.PROD ? !data.draft : true);
+const posts = await getDevlogEntries();
 
 const pageCount: number = Math.ceil(posts.length / blogPaginationSize);
 ---
@@ -30,8 +29,8 @@ const pageCount: number = Math.ceil(posts.length / blogPaginationSize);
 		<div>
 			<ul>
 				{
-					page.data.map((post) => (
-						<BlogPostSummary href={`/blog/${post.id}`} title={post.data.title} summary={post.data.summary} date={post.data.pubDate} timeZone={post.data.timeZone} author={post.data.author} postText={post.body} />
+					page.data.map((entry) => (
+						<BlogPostSummary href={entry.href} title={entry.title} summary={entry.summary} date={entry.date} timeZone={entry.timeZone} author={entry.author} postText={entry.postText} itchGame={entry.itchGame} />
 						<li class="post-separator" aria-hidden="true"></li>
 					))
 				}

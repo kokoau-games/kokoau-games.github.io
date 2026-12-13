@@ -7,10 +7,11 @@ interface Props {
 	postText?: string;
 	date?: Date;
 	timeZone: string;
+	itchGame?: string;
 }
 
 import LinkCard from '../components/LinkCard.astro';
-const { href, title, summary, author, postText, date, timeZone } = Astro.props;
+const { href, title, summary, author, postText, date, timeZone, itchGame } = Astro.props;
 
 // Date
 const dateOptions: object = {
@@ -38,5 +39,5 @@ const readingSpeedWpm = 238;
 const minutes = Math.ceil(wordCount / readingSpeedWpm);
 ---
 <LinkCard href={href} title={title} body={summary}>
-	<small slot="footer"><strong>By {author}</strong> {formattedDate && `· ${formattedDate}`} {minutes > 0 && `· ${minutes} minute read`}</small>
+	<small slot="footer"><strong>By {author}</strong> {formattedDate && `· ${formattedDate}`} {minutes > 0 && `· ${minutes} minute read`} {itchGame && `· ${itchGame} devlog on itch.io ↗`}</small>
 </LinkCard>

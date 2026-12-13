@@ -3,6 +3,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  # Rebuild every day so new itch.io devlog posts appear on the site
+  schedule:
+    - cron: "17 6 * * *"
   workflow_dispatch:
 
 permissions:
