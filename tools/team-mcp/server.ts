@@ -77,6 +77,12 @@ async function run<T>(fn: (t: TeamTools) => Promise<T>) {
 const server = new McpServer({ name: "kokoau-team", version: "1.0.0" });
 const team = z.string().optional().describe("Team name; omit to use the first team");
 
+server.registerTool(
+	"join_team",
+	{ description: "Join a team with an invite link the head created (https://kokoau-games.github.io/team#join=...).", inputSchema: { link: z.string() } },
+	({ link }) => run((t) => t.joinTeam(link))
+);
+
 server.registerTool("list_teams", { description: "List the KOKOAU teams this account is in." }, () => run((t) => t.listTeams()));
 
 server.registerTool(

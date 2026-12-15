@@ -3,6 +3,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import {
+	acceptInvite,
 	chat,
 	listMembers,
 	listTeams,
@@ -49,6 +50,15 @@ export class TeamTools {
 		const found = all.find((t) => t.name.toLowerCase() === name.trim().toLowerCase());
 		if (!found) throw new Error(`No team called "${name}". Teams: ${all.map((t) => t.name).join(", ")}`);
 		return found;
+	}
+
+	/** Join a team with an invite link (or just the part after #join=). */
+	async joinTeam(link: string) {
+		const token = decodeURIComponent(link.trim().replace(/^.*#join=/, ""));
+		if (!/^[0-9a-f-]{36}\.[A-Za-z0-9_-]+$/.test(token)) throw new Error("That does not look like a KOKOAU invite link.");
+		const teamId = await acceptInvite(this.db, this.me, token);
+		const team = (await this.teams()).find((t) => t.id === teamId);
+		return { joined: team?.name ?? teamId };
 	}
 
 	async listTeams() {

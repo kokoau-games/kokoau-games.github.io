@@ -8,7 +8,7 @@ import { createHmac, randomUUID } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { acceptInvite, createTeam, listTeams, loadOrCreateMe, makeInvite, roadmap, setMyName, type Me } from "@/lib/team/api";
+import { createTeam, listTeams, loadOrCreateMe, makeInvite, roadmap, setMyName, type Me } from "@/lib/team/api";
 import { derivePasswordKeys } from "@/lib/team/crypto";
 
 import { TeamTools } from "../../tools/team-mcp/tools.ts";
@@ -46,7 +46,10 @@ describe.skipIf(!API)("Team MCP tools", () => {
 		await createTeam(head.db, head.me, "MCP Crew");
 		const headTeam = (await listTeams(head.db, head.me)).find((t) => t.name === "MCP Crew")!;
 		await setMyName(head.db, head.me, headTeam, "Boss");
-		await acceptInvite(bot.db, bot.me, await makeInvite(head.db, headTeam, 1, 1));
+		tools = new TeamTools(bot.db, bot.me);
+		await expect(tools.joinTeam("https://example.com/not-an-invite")).rejects.toThrow(/does not look like/);
+		const link = `https://kokoau-games.github.io/team#join=${await makeInvite(head.db, headTeam, 1, 1)}`;
+		expect(await tools.joinTeam(link)).toEqual({ joined: "MCP Crew" });
 		const botTeam = (await listTeams(bot.db, bot.me))[0]!;
 		await setMyName(bot.db, bot.me, botTeam, "Claude");
 		tools = new TeamTools(bot.db, bot.me);
