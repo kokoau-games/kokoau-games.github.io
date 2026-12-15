@@ -234,6 +234,12 @@ function Workspace({ db, me, email }: { db: SupabaseClient; me: Me; email: strin
 		}
 	}
 
+	// Stable callbacks: the views reload their data when these change, so new ones on every render would loop.
+	const showError = useCallback((e: unknown) => setError(message(e)), []);
+	const teamsChanged = useCallback(() => {
+		refresh().catch((e: unknown) => setError(message(e)));
+	}, [refresh]);
+
 	const active = teams?.find((t) => t.id === activeId) ?? null;
 
 	return (
@@ -277,8 +283,8 @@ function Workspace({ db, me, email }: { db: SupabaseClient; me: Me; email: strin
 					db={db}
 					me={me}
 					team={active}
-					onError={(e) => setError(message(e))}
-					onTeamsChanged={() => refresh().catch((e: unknown) => setError(message(e)))}
+					onError={showError}
+					onTeamsChanged={teamsChanged}
 				/>
 			)}
 
