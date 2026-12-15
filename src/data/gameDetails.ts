@@ -35,6 +35,7 @@ export interface GameDetails {
 export const gameDetails: Record<string, GameDetails> = {
 	zasah: {
 		capsule: zasahCapsule,
+		trailer: { src: "/video/zasah-trailer.mp4", poster: "/video/zasah-trailer-poster.jpg" },
 		cover: zasahCover,
 		screenshots: [
 			{ image: zasahClub, alt: "Neon nightclub raid seen through the bodycam" },
