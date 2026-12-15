@@ -16,11 +16,14 @@ function emptyDraft(status: RoadmapStatus = "planned"): Draft {
 	return { id: "", title: "", notes: "", target: "", status, order: Date.now() };
 }
 
-export function RoadmapView({ db, team, members, version, onError }: ViewProps) {
+export function RoadmapView({ db, me, team, members, version, onError }: ViewProps) {
 	const names = new Map(members.map((m) => [m.userId, m.name]));
 	const today = new Date().toISOString().slice(0, 10);
 	const [items, setItems] = useState<RoadmapItem[]>([]);
 	const [draft, setDraft] = useState<Draft | null>(null);
+	const [bulk, setBulk] = useState<string | null>(null);
+	const [bulkMine, setBulkMine] = useState(true);
+	const [bulkBusy, setBulkBusy] = useState(false);
 
 	const load = useCallback(() => roadmap.list(db, team.ring).then(setItems).catch(onError), [db, team.ring, onError]);
 	useEffect(() => {
@@ -42,6 +45,39 @@ export function RoadmapView({ db, team, members, version, onError }: ViewProps) 
 		const isNew = !draft.id;
 		await save({ ...draft, id: draft.id || globalThis.crypto.randomUUID(), title: draft.title.trim() }, isNew);
 		setDraft(null);
+	}
+
+	// One milestone per line: "Title | Target | Notes" (target and notes optional).
+	async function addBulk(event: FormEvent) {
+		event.preventDefault();
+		if (bulk === null) return;
+		const lines = bulk.split("\n").map((l) => l.trim()).filter(Boolean);
+		setBulkBusy(true);
+		try {
+			let order = Date.now();
+			for (const line of lines) {
+				const [title = "", target = "", ...rest] = line.split("|").map((p) => p.trim());
+				if (!title) continue;
+				const item: Draft = {
+					id: globalThis.crypto.randomUUID(),
+					title: title.slice(0, 140),
+					target: target.slice(0, 60),
+					notes: rest.join(" | ").slice(0, 4000),
+					status: "planned",
+					order: order++,
+					assignee: bulkMine ? me.id : "",
+					due: ""
+				};
+				await roadmap.save(db, team.ring, item, true);
+			}
+			setBulk(null);
+			await load();
+		} catch (e) {
+			onError(e);
+			await load();
+		} finally {
+			setBulkBusy(false);
+		}
 	}
 
 	function move(item: RoadmapItem, step: number) {
@@ -66,7 +102,36 @@ export function RoadmapView({ db, team, members, version, onError }: ViewProps) 
 				<button type="button" className="team-button primary" onClick={() => setDraft(emptyDraft())}>
 					+ Add milestone
 				</button>
+				<button type="button" className="team-button" onClick={() => setBulk(bulk === null ? "" : null)}>
+					Bulk add
+				</button>
 			</div>
+
+			{bulk !== null && (
+				<form className="team-panel team-editor" onSubmit={addBulk}>
+					<label>
+						One milestone per line: Title | Target | Notes
+						<textarea
+							rows={10}
+							maxLength={20000}
+							placeholder={"Release on Steam | 2027\nFix shotgun trigger guard | Godot | floats in side view"}
+							value={bulk}
+							onChange={(e) => setBulk(e.target.value)}
+						/>
+					</label>
+					<label className="team-check">
+						<input type="checkbox" checked={bulkMine} onChange={(e) => setBulkMine(e.target.checked)} /> Assign all to me
+					</label>
+					<div className="team-row">
+						<button type="submit" className="team-button primary" disabled={bulkBusy || !bulk.trim()}>
+							{bulkBusy ? "Adding…" : `Add ${bulk.split("\n").filter((l) => l.trim()).length} milestones`}
+						</button>
+						<button type="button" className="team-link" onClick={() => setBulk(null)}>
+							Cancel
+						</button>
+					</div>
+				</form>
+			)}
 
 			{draft && (
 				<form className="team-panel team-editor" onSubmit={submit}>
