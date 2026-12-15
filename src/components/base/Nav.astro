@@ -7,6 +7,8 @@ const navItems = [
 	{ href: '/blog', label: 'Devlog' },
 	{ href: '/about', label: 'About' },
 	{ href: '/contact', label: 'Contact' },
+	// The Team link appears once the build knows the Supabase project (see supabase/README.md)
+	...(import.meta.env.PUBLIC_SUPABASE_URL ? [{ href: '/team', label: 'Team' }] : []),
 ];
 ---
 <nav aria-label="Primary">

@@ -18,8 +18,27 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
+  # Attacks a throwaway copy of the Team backend (Postgres + PostgREST in Docker) and checks the
+  # encryption code. Nothing is deployed if any check fails.
+  security:
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx vitest run test/lib/team
+      - run: bash supabase/test/run-security-test.sh
+
+  build:
+    needs: security
+    runs-on: ubuntu-latest
+    env:
+      # Public values of the Supabase project (Settings -> API), stored as repository variables.
+      PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      PUBLIC_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
     steps:
       - uses: actions/checkout@v7
       - uses: withastro/action@v6

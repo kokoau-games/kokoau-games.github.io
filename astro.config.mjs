@@ -50,8 +50,8 @@ export default defineConfig({
 		// render is not compiled.
 		react({ compiler: true }),
 		sitemap({
-			// Old post URLs that only redirect to /blog (see src/pages/posts/[...slug].astro)
-			filter: (page) => !new URL(page).pathname.startsWith("/posts/")
+			// Old post URLs that only redirect to /blog (see src/pages/posts/[...slug].astro), and the private team page
+			filter: (page) => !new URL(page).pathname.startsWith("/posts/") && new URL(page).pathname !== "/team"
 		})
 	]
 });

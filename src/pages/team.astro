@@ -1,0 +1,41 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import TeamApp from '../components/team/TeamApp.tsx';
+
+import company from '../data/company.json';
+
+// Where the browser may send data from this page. Only the site itself and the Supabase project.
+const supabaseOrigin = import.meta.env.PUBLIC_SUPABASE_URL ? new URL(import.meta.env.PUBLIC_SUPABASE_URL).host : '*.supabase.co';
+const csp = [
+	"default-src 'self'",
+	"script-src 'self' 'unsafe-inline'",
+	"style-src 'self' 'unsafe-inline'",
+	"img-src 'self' data:",
+	"font-src 'self' data:",
+	`connect-src 'self' https://${supabaseOrigin} wss://${supabaseOrigin}`,
+	"object-src 'none'",
+	"base-uri 'self'",
+	"form-action 'self'"
+].join('; ');
+---
+
+<PageLayout title='Team' description={`Private space for the ${company.name} team.`}>
+	<Fragment slot="head">
+		<meta http-equiv="Content-Security-Policy" content={csp} />
+		<meta name="referrer" content="no-referrer" />
+		<meta name="robots" content="noindex" />
+	</Fragment>
+	<Fragment slot="page-header">Team</Fragment>
+	<div slot="page-content" class="team-app">
+		<p class="team-intro">Private space for the {company.name} team: roadmap, mind map and chat. Members join by invite only, and everything is encrypted in your browser before it is sent.</p>
+		<TeamApp client:only="react" />
+		<noscript><p>The team space needs JavaScript.</p></noscript>
+	</div>
+</PageLayout>
+
+<style>
+	.team-intro {
+		max-width: 60ch;
+		margin-bottom: 1.5rem;
+	}
+</style>
