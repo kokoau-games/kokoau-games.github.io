@@ -52,4 +52,4 @@ done
 KOKOAU_SECURITY_API="http://127.0.0.1:$PORT" \
 KOKOAU_SECURITY_JWT_SECRET="$SECRET" \
 KOKOAU_SECURITY_DB_CONTAINER="$DB" \
-	npx vitest run test/team/backend.security.test.ts
+	npx vitest run test/team
