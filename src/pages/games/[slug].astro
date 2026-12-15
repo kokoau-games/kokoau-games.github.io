@@ -41,6 +41,21 @@ const details = getGameDetails(game.slug);
 				<ul>
 					{details.features.map((f) => <li>{f}</li>)}
 				</ul>
+
+				{details.roadmap && details.roadmap.length > 0 && (
+					<>
+						<h2>Roadmap</h2>
+						{details.roadmap.map((r) => (
+							<section class="roadmap">
+								<h3>{r.period}</h3>
+								<ul>
+									{r.items.map((item) => <li>{item}</li>)}
+								</ul>
+							</section>
+						))}
+						<p class="roadmap-note">Plans can change. Follow the <a href="/blog">devlog</a> for news.</p>
+					</>
+				)}
 			</div>
 
 			<aside class="factsheet">
@@ -183,6 +198,16 @@ const details = getGameDetails(game.slug);
 	a:hover img {
 		transform: scale(1.04);
 	}
+}
+
+.roadmap h3 {
+	margin: 1rem 0 0.25rem;
+	color: var(--sys-color-primary);
+}
+
+.roadmap-note {
+	font-size: 1rem !important;
+	color: var(--sys-color-on-surface-variant);
 }
 
 .back {

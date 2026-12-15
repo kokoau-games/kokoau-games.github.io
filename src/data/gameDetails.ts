@@ -7,7 +7,6 @@ import zasahClub from "../assets/images/games/zasah/shot_club.png";
 import zasahCollege from "../assets/images/games/zasah/shot_college.png";
 import zasahGun from "../assets/images/games/zasah/shot_gun.png";
 import zasahScene from "../assets/images/games/zasah/scene.jpg";
-import zasahDeluxe from "../assets/images/games/zasah/deluxe.png";
 
 import skyCapsule from "../assets/images/games/skypilot/capsule.jpg";
 import skyCover from "../assets/images/games/skypilot/cover.png";
@@ -25,6 +24,8 @@ export interface GameDetails {
 	screenshots: { image: ImageMetadata; alt: string }[];
 	summary: string[];
 	features: string[];
+	/** Planned updates, grouped by period (e.g. a year). */
+	roadmap?: { period: string; items: string[] }[];
 }
 
 export const gameDetails: Record<string, GameDetails> = {
@@ -35,8 +36,7 @@ export const gameDetails: Record<string, GameDetails> = {
 			{ image: zasahClub, alt: "Neon nightclub raid seen through the bodycam" },
 			{ image: zasahCollege, alt: "Clearing a college corridor" },
 			{ image: zasahGun, alt: "Weapon close-up" },
-			{ image: zasahScene, alt: "Dark warehouse lit by a flashlight" },
-			{ image: zasahDeluxe, alt: "Deluxe Pack cover" }
+			{ image: zasahScene, alt: "Dark warehouse lit by a flashlight" }
 		],
 		summary: [
 			"Zásah Sklad 7 is a tactical police shooter seen through a bodycam. You lead a small squad into a dark warehouse, a hospital, a college and a neon nightclub. Suspects hide in the dark, hostages need you, and every shot is on the record.",
@@ -47,8 +47,18 @@ export const gameDetails: Record<string, GameDetails> = {
 			"Several maps: warehouse, hospital, college and nightclub",
 			"Lethal and less-lethal gear: pistols, SMG, carbine, shotgun, marksman rifle, taser, beanbag, pepperball",
 			"Hostages, arrests and achievements such as No Shots Fired and Leave No One Behind",
-			"Weapon skins and an optional Deluxe Pack",
+			"Weapon skins, plus the optional Futuristic Tactical pack: the future-tech VX-9 SMG, KS-X shotgun and ARC-7 marksman rifle with glowing accents, 5 weapon skins (Hex, Neon circuit, Plasma, Carbon, Gold) and 4 futuristic tactical uniforms",
 			"Plays in the browser and on Android, in English and Slovak"
+		],
+		roadmap: [
+			{
+				period: "2027",
+				items: [
+					"New free weapons: Vityaz-SN, HK VP70Z, MCX SBR, XM7 and P90",
+					"New standalone paid DLC with a CIA SAG uniform for military-style special operations",
+					"Release on Steam and Google Play"
+				]
+			}
 		]
 	},
 	"sky-pilot-3d": {
