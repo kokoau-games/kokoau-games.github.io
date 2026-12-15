@@ -10,6 +10,7 @@ import {
 	mindmap,
 	roadmap,
 	type Me,
+	type MindNode,
 	type Member,
 	type RoadmapItem,
 	type RoadmapStatus,
@@ -24,6 +25,13 @@ const STATUS: Record<string, RoadmapStatus> = {
 	in_progress: "doing",
 	done: "done"
 };
+
+// Must match src/components/team/MindmapView.tsx.
+const NODE_W = 180;
+const NODE_H = 48;
+const CANVAS_W = 2400;
+const CANVAS_H = 1400;
+const clamp = (v: number, max: number) => Math.round(Math.min(Math.max(v, 0), max));
 
 export function parseStatus(value: string | undefined): RoadmapStatus | undefined {
 	if (value === undefined) return undefined;
@@ -157,14 +165,19 @@ export class TeamTools {
 		return nodes.map((n) => ({ id: n.id, text: n.text, parent: n.parent, color: n.color }));
 	}
 
+	private async node(team: TeamSummary, ref: string) {
+		const nodes = await mindmap.list(this.db, team.ring);
+		const r = ref.trim().toLowerCase();
+		const found = nodes.find((n) => n.id === ref) ?? nodes.find((n) => n.id.startsWith(ref)) ?? nodes.find((n) => n.text.toLowerCase() === r);
+		if (!found) throw new Error(`No mind map idea "${ref}". Use mindmap_list.`);
+		return { found, nodes };
+	}
+
 	async mindmapAdd(input: { text: string; parent?: string; color?: string; team?: string }) {
 		const team = await this.team(input.team);
+		const parent = input.parent ? (await this.node(team, input.parent)).found : undefined;
 		const nodes = await mindmap.list(this.db, team.ring);
-		const parent = input.parent ? nodes.find((n) => n.id === input.parent || n.id.startsWith(input.parent!) || n.text.toLowerCase() === input.parent!.toLowerCase()) : undefined;
-		if (input.parent && !parent) throw new Error(`No mind map node "${input.parent}".`);
 		const siblings = nodes.filter((n) => n.parent === (parent?.id ?? null)).length;
-		const angle = siblings * 0.9;
-		const base = parent ?? { x: 1200, y: 700 };
 		const id = globalThis.crypto.randomUUID();
 		await mindmap.save(
 			this.db,
@@ -173,13 +186,84 @@ export class TeamTools {
 				id,
 				text: input.text.trim().slice(0, 200),
 				parent: parent?.id ?? null,
-				x: Math.round(Math.min(2300, Math.max(20, base.x + Math.cos(angle) * 220))),
-				y: Math.round(Math.min(1350, Math.max(20, base.y + Math.sin(angle) * 140))),
+				x: clamp(parent ? parent.x + NODE_W + 50 : 40, CANVAS_W - NODE_W),
+				y: clamp(parent ? parent.y + siblings * (NODE_H + 12) : 40 + siblings * 120, CANVAS_H - NODE_H),
 				color: input.color ?? parent?.color ?? "amber"
 			},
 			true
 		);
 		return { id, text: input.text };
+	}
+
+	/** Rename, recolor or move an idea under another parent ("" = make it a root). */
+	async mindmapUpdate(input: { idea: string; text?: string; color?: string; parent?: string; team?: string }) {
+		const team = await this.team(input.team);
+		const { found } = await this.node(team, input.idea);
+		let parent = found.parent;
+		if (input.parent !== undefined) {
+			if (input.parent.trim() === "") parent = null;
+			else {
+				const p = (await this.node(team, input.parent)).found;
+				const nodes = await mindmap.list(this.db, team.ring);
+				for (let cur: string | null = p.id; cur; cur = nodes.find((n) => n.id === cur)?.parent ?? null) {
+					if (cur === found.id) throw new Error("An idea cannot move under itself.");
+				}
+				parent = p.id;
+			}
+		}
+		const next = { ...found, text: input.text?.trim().slice(0, 200) || found.text, color: input.color ?? found.color, parent };
+		await mindmap.save(this.db, team.ring, next, false);
+		return { id: next.id, text: next.text, color: next.color, parent: next.parent };
+	}
+
+	/** Delete an idea; its children move up to its parent. */
+	async mindmapDelete(idea: string, teamName?: string) {
+		const team = await this.team(teamName);
+		const { found, nodes } = await this.node(team, idea);
+		for (const child of nodes.filter((n) => n.parent === found.id)) {
+			await mindmap.save(this.db, team.ring, { ...child, parent: found.parent }, false);
+		}
+		await mindmap.remove(this.db, found.id);
+		return { deleted: found.text };
+	}
+
+	/** Tidy the whole map: each tree left to right, trees stacked top to bottom. */
+	async mindmapLayout(teamName?: string) {
+		const team = await this.team(teamName);
+		const nodes = await mindmap.list(this.db, team.ring);
+		const kids = (id: string | null) => nodes.filter((n) => n.parent === id).sort((a, b) => a.y - b.y || a.x - b.x);
+		const leaves = (n: MindNode): number => Math.max(1, kids(n.id).reduce((s, k) => s + leaves(k), 0));
+		const roots = kids(null);
+		const total = roots.reduce((s, r) => s + leaves(r), 0) + roots.length - 1;
+		const row = Math.max(NODE_H + 4, Math.min(NODE_H + 24, Math.floor((CANVAS_H - 40) / Math.max(total, 1))));
+		const pos = new Map<string, { x: number; y: number }>();
+		let next = 20;
+		const place = (n: MindNode, depth: number): number => {
+			const ch = kids(n.id);
+			let y: number;
+			if (ch.length === 0) {
+				y = next;
+				next += row;
+			} else {
+				const ys = ch.map((c) => place(c, depth + 1));
+				y = Math.round((ys[0]! + ys[ys.length - 1]!) / 2);
+			}
+			pos.set(n.id, { x: clamp(20 + depth * (NODE_W + 50), CANVAS_W - NODE_W), y: clamp(y, CANVAS_H - NODE_H) });
+			return y;
+		};
+		for (const r of roots) {
+			place(r, 0);
+			next += row;
+		}
+		let moved = 0;
+		for (const n of nodes) {
+			const p = pos.get(n.id);
+			if (p && (p.x !== n.x || p.y !== n.y)) {
+				await mindmap.save(this.db, team.ring, { ...n, ...p }, false);
+				moved++;
+			}
+		}
+		return { ideas: nodes.length, moved, fits: next - row <= CANVAS_H };
 	}
 
 	async chatRead(limit = 30, teamName?: string) {

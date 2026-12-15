@@ -142,6 +142,29 @@ server.registerTool(
 	(input) => run((t) => t.mindmapAdd(input))
 );
 
+const color = z.enum(["amber", "coral", "teal", "violet", "slate"]);
+
+server.registerTool(
+	"mindmap_update",
+	{
+		description: 'Rename or recolor an idea, or move it under another idea (parent "" makes it a root). Ideas can be named by id or exact text.',
+		inputSchema: { idea: z.string(), text: z.string().optional(), color: color.optional(), parent: z.string().optional(), team }
+	},
+	(input) => run((t) => t.mindmapUpdate(input))
+);
+
+server.registerTool(
+	"mindmap_delete",
+	{ description: "Delete an idea for the whole team; its children move up one level.", inputSchema: { idea: z.string(), team } },
+	({ idea, team: tn }) => run((t) => t.mindmapDelete(idea, tn))
+);
+
+server.registerTool(
+	"mindmap_layout",
+	{ description: "Tidy the mind map: every tree laid out left to right, trees stacked from the top. Run after adding or moving ideas.", inputSchema: { team } },
+	({ team: tn }) => run((t) => t.mindmapLayout(tn))
+);
+
 server.registerTool(
 	"chat_read",
 	{ description: "Read the latest team chat messages.", inputSchema: { limit: z.number().int().min(1).max(200).optional(), team } },

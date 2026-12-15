@@ -83,6 +83,14 @@ describe.skipIf(!API)("Team MCP tools", () => {
 		await tools.mindmapAdd({ text: "P90", parent: "Zásah 2027" });
 		const nodes = await tools.mindmapList();
 		expect(nodes.find((n) => n.text === "P90")?.parent).toBe(root.id);
+		await tools.mindmapAdd({ text: "Idea", parent: "P90" });
+		await expect(tools.mindmapUpdate({ idea: "Zásah 2027", parent: "Idea" })).rejects.toThrow(/under itself/);
+		await tools.mindmapUpdate({ idea: "Idea", parent: "Zásah 2027", color: "slate" });
+		await tools.mindmapDelete("P90");
+		const after = await tools.mindmapList();
+		expect(after.map((n) => [n.text, n.parent])).toEqual(expect.arrayContaining([["Idea", root.id]]));
+		expect(after).toHaveLength(2);
+		expect(await tools.mindmapLayout()).toMatchObject({ ideas: 2, fits: true });
 		expect((await tools.members()).map((m) => m.name).sort()).toEqual(["Boss", "Claude"]);
 	});
 });
