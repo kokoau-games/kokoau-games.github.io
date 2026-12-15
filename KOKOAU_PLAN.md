@@ -12,3 +12,8 @@ detail hry (/games/zasah, /games/sky-pilot-3d, /games/ticho), Devlog (2 články
 - Nasadenie: GitHub Pages alebo Netlify (`npm run build` → `dist/`), pridať vlastný `origin`.
 - Voliteľne: slovenská verzia (/sk/), ďalšie sociálne siete do src/data/social.json.
 - Nič nie je commitnuté.
+
+## Team sekcia (2026-12-15)
+Kód je hotový a otestovaný (/team, šifrovaný roadmap, mind map, chat, pozvánky). Aby fungovala,
+treba Supabase projekt – postup je v supabase/README.md. Kým nie sú v GitHube nastavené premenné
+SUPABASE_URL a SUPABASE_ANON_KEY, odkaz „Team“ sa v menu nezobrazuje.
