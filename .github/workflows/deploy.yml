@@ -29,7 +29,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx vitest run test/lib/team
+      - run: npx vitest run test/lib
       - run: bash supabase/test/run-security-test.sh
 
   build:

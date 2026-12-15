@@ -1,26 +1,5 @@
 ---
-import PageLayout from '../layouts/PageLayout.astro';
-
-import company from '../data/company.json';
-import social from '../data/social.json';
+import View from '../views/AboutView.astro';
 ---
 
-<PageLayout title='About' description={`About ${company.name}, an indie game studio from ${company.country}.`}>
-	<Fragment slot="page-header">About</Fragment>
-	<article slot="page-content">
-		<p>{company.name} is a one-person indie game studio from {company.country}. Every game is designed, programmed, tested and published by one developer, usually late at night.</p>
-
-		<h2>What we make</h2>
-		<ul>
-			<li><b>Games that start fast.</b> Most of our games run straight in the browser, with no install. Android builds come next.</li>
-			<li><b>Atmosphere first.</b> A grainy bodycam feed, a sunset over the Tatras, a silent town where every sound matters.</li>
-			<li><b>English and Slovak.</b> Our games ship in both languages.</li>
-		</ul>
-
-		<h2>How we make it</h2>
-		<p>Our games so far are built with <a href="https://threejs.org">Three.js</a>, often as a single HTML file. Our main game, Zásah Sklad 7, is now being ported to the <a href="https://godotengine.org">Godot</a> engine, step by step.</p>
-
-		<h2>Where to find us</h2>
-		<p>All our released games are on <a href={social.itchURL}>itch.io</a>. News and behind-the-scenes posts are in the <a href="/blog">devlog</a>. If you'd like to say hi, see the <a href="/contact">contact page</a>.</p>
-	</article>
-</PageLayout>
+<View lang="en" />

@@ -16,7 +16,9 @@ function emptyDraft(status: RoadmapStatus = "planned"): Draft {
 	return { id: "", title: "", notes: "", target: "", status, order: Date.now() };
 }
 
-export function RoadmapView({ db, team, version, onError }: ViewProps) {
+export function RoadmapView({ db, team, members, version, onError }: ViewProps) {
+	const names = new Map(members.map((m) => [m.userId, m.name]));
+	const today = new Date().toISOString().slice(0, 10);
 	const [items, setItems] = useState<RoadmapItem[]>([]);
 	const [draft, setDraft] = useState<Draft | null>(null);
 
@@ -80,6 +82,23 @@ export function RoadmapView({ db, team, version, onError }: ViewProps) {
 						Notes
 						<textarea rows={4} maxLength={4000} value={draft.notes} onChange={(e) => setDraft({ ...draft, notes: e.target.value })} />
 					</label>
+					<div className="team-row">
+						<label>
+							Who does it
+							<select value={draft.assignee ?? ""} onChange={(e) => setDraft({ ...draft, assignee: e.target.value })}>
+								<option value="">Nobody yet</option>
+								{members.map((m) => (
+									<option key={m.userId} value={m.userId}>
+										{m.name}
+									</option>
+								))}
+							</select>
+						</label>
+						<label>
+							Due date
+							<input type="date" value={draft.due ?? ""} onChange={(e) => setDraft({ ...draft, due: e.target.value })} />
+						</label>
+					</div>
 					<label>
 						Column
 						<select value={draft.status} onChange={(e) => setDraft({ ...draft, status: e.target.value as RoadmapStatus })}>
@@ -116,6 +135,16 @@ export function RoadmapView({ db, team, version, onError }: ViewProps) {
 										<strong>{item.title}</strong>
 										{item.target && <span className="team-chip">{item.target}</span>}
 									</header>
+									{(item.assignee || item.due) && (
+										<p className="team-card-meta">
+											{item.assignee && <span>👤 {names.get(item.assignee) ?? "Former member"}</span>}
+											{item.due && (
+												<span className={item.status !== "done" && item.due < today ? "team-overdue" : undefined}>
+													📅 {new Date(`${item.due}T12:00:00`).toLocaleDateString()}
+												</span>
+											)}
+										</p>
+									)}
 									{item.notes && <p className="team-notes">{item.notes}</p>}
 									<div className="team-card-actions">
 										<button type="button" disabled={columnIndex === 0} onClick={() => move(item, -1)} aria-label="Move left">

@@ -1,0 +1,24 @@
+---
+import PageLayout from "../layouts/PageLayout.astro";
+
+import { Content as PrivacyEn } from "../assets/markdown/privacy.md";
+import { Content as PrivacySk } from "../assets/markdown/privacy.sk.md";
+
+import company from "../data/company.json";
+import type { Lang } from "../i18n.ts";
+
+interface Props {
+	lang: Lang;
+}
+const { lang } = Astro.props;
+---
+
+{lang === "sk" ? (
+	<PageLayout title="Ochrana súkromia" description={`Zásady ochrany súkromia ${company.name}.`}>
+		<PrivacySk slot="page-content" />
+	</PageLayout>
+) : (
+	<PageLayout title="Privacy Policy" description={`The privacy policy for ${company.name}.`}>
+		<PrivacyEn slot="page-content" />
+	</PageLayout>
+)}

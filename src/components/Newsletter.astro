@@ -1,0 +1,115 @@
+---
+// Newsletter sign-up. Calls the public `subscribe` function in Supabase (see supabase/migrations/0002_site.sql).
+import { localPath, ui, type Lang } from '../i18n.ts';
+
+interface Props {
+	lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang].newsletter;
+---
+<section class="newsletter" data-lang={lang}>
+	<h2>{t.title}</h2>
+	<p>{t.text}</p>
+	<form class="newsletter-form" data-url={import.meta.env.PUBLIC_SUPABASE_URL} data-key={import.meta.env.PUBLIC_SUPABASE_ANON_KEY}
+		data-sending={t.sending} data-done={t.done} data-invalid={t.invalid} data-error={t.error}>
+		<input type="email" name="email" required maxlength="254" autocomplete="email" placeholder={t.placeholder} aria-label="Email" />
+		<button type="submit">{t.button}</button>
+		<p class="status" role="status" aria-live="polite"></p>
+	</form>
+	<small>{t.privacy} <a href={localPath(lang, '/privacy')}>{t.privacyLink}</a>.</small>
+</section>
+
+<script>
+	for (const form of document.querySelectorAll<HTMLFormElement>('.newsletter-form')) {
+		form.addEventListener('submit', async (event) => {
+			event.preventDefault();
+			const status = form.querySelector('.status') as HTMLElement;
+			const button = form.querySelector('button') as HTMLButtonElement;
+			const email = (form.elements.namedItem('email') as HTMLInputElement).value;
+			const d = form.dataset;
+			status.textContent = d.sending ?? '';
+			button.disabled = true;
+			try {
+				const res = await fetch(`${d.url}/rest/v1/rpc/subscribe`, {
+					method: 'POST',
+					headers: { apikey: d.key ?? '', 'Content-Type': 'application/json' },
+					body: JSON.stringify({ p_email: email, p_lang: form.closest<HTMLElement>('.newsletter')?.dataset.lang ?? 'en' })
+				});
+				if (res.ok) {
+					status.textContent = d.done ?? '';
+					form.reset();
+				} else {
+					const body = await res.json().catch(() => ({}));
+					status.textContent = /invalid email/.test(body.message ?? '') ? (d.invalid ?? '') : (d.error ?? '');
+				}
+			} catch {
+				status.textContent = d.error ?? '';
+			} finally {
+				button.disabled = false;
+			}
+		});
+	}
+</script>
+
+<style lang="scss">
+.newsletter {
+	padding: 1.5rem;
+	border-radius: var(--radius-lg);
+	border: 1px solid var(--sys-color-outline-variant);
+	background: var(--sys-color-surface-container);
+
+	h2 {
+		margin: 0 0 0.25rem;
+		font-size: 1.5rem;
+	}
+
+	p {
+		margin: 0 0 1rem;
+		font-size: 1.05rem !important;
+	}
+
+	small {
+		color: var(--sys-color-on-surface-variant);
+	}
+}
+
+.newsletter-form {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin-bottom: 0.5rem;
+
+	input {
+		flex: 1 1 16rem;
+		font: inherit;
+		padding: 0.6rem 0.8rem;
+		border-radius: 8px;
+		border: 1px solid var(--sys-color-outline);
+		background: var(--sys-color-background);
+		color: var(--sys-color-on-background);
+	}
+
+	button {
+		font: inherit;
+		font-weight: 700;
+		padding: 0.6rem 1.2rem;
+		border-radius: 8px;
+		border: none;
+		background: var(--sys-color-primary);
+		color: var(--sys-color-on-primary);
+		cursor: pointer;
+
+		&:disabled {
+			opacity: 0.6;
+		}
+	}
+
+	.status {
+		flex-basis: 100%;
+		margin: 0;
+		font-weight: 600;
+	}
+}
+</style>

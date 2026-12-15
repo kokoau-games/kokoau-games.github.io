@@ -8,7 +8,9 @@ import {
 	buildKeyring,
 	createInvite,
 	createUserKeys,
+	decryptBytes,
 	decryptJSON,
+	encryptBytes,
 	encryptJSON,
 	newTeamKey,
 	openInviteToken,
@@ -50,6 +52,10 @@ export interface RoadmapItem {
 	target: string;
 	status: RoadmapStatus;
 	order: number;
+	/** User id of the member doing it ("" = nobody). */
+	assignee?: string;
+	/** Due date, yyyy-mm-dd ("" = none). */
+	due?: string;
 	updatedAt: string;
 }
 
@@ -336,7 +342,7 @@ async function saveContent(db: SupabaseClient, table: ContentTable, ring: TeamKe
 	fail(error);
 }
 
-async function deleteContent(db: SupabaseClient, table: ContentTable | "messages", id: string): Promise<void> {
+async function deleteContent(db: SupabaseClient, table: ContentTable | "messages" | "team_files", id: string): Promise<void> {
 	const { error } = await db.from(table).delete().eq("id", id);
 	fail(error);
 }
@@ -344,8 +350,8 @@ async function deleteContent(db: SupabaseClient, table: ContentTable | "messages
 export const roadmap = {
 	list: (db: SupabaseClient, ring: TeamKeyring) => listContent<Omit<RoadmapItem, "id" | "updatedAt">>(db, "roadmap_items", ring),
 	save: (db: SupabaseClient, ring: TeamKeyring, item: Omit<RoadmapItem, "updatedAt">, isNew: boolean) => {
-		const { id, title, notes, target, status, order } = item;
-		return saveContent(db, "roadmap_items", ring, id, { title, notes, target, status, order }, isNew);
+		const { id, title, notes, target, status, order, assignee = "", due = "" } = item;
+		return saveContent(db, "roadmap_items", ring, id, { title, notes, target, status, order, assignee, due }, isNew);
 	},
 	remove: (db: SupabaseClient, id: string) => deleteContent(db, "roadmap_items", id)
 };
@@ -395,3 +401,111 @@ export const chat = {
 	},
 	remove: (db: SupabaseClient, id: string) => deleteContent(db, "messages", id)
 };
+
+/** Messages from others newer than `since`, for the unread badge. */
+export async function countUnread(db: SupabaseClient, me: Me, teamId: string, since: string): Promise<number> {
+	const { count, error } = await db
+		.from("messages")
+		.select("id", { count: "exact", head: true })
+		.eq("team_id", teamId)
+		.neq("sender_id", me.id)
+		.gt("created_at", since);
+	fail(error);
+	return count ?? 0;
+}
+
+// ------------------------------------------------------------------------------------------------
+// Files (encrypted before upload; the bucket only ever sees ciphertext)
+// ------------------------------------------------------------------------------------------------
+
+export const FILE_LIMIT = 10 * 1024 * 1024 - 28;
+const BUCKET = "team-files";
+
+export interface TeamFile {
+	id: string;
+	name: string;
+	type: string;
+	size: number;
+	keyVersion: number;
+	createdBy: string | null;
+	createdAt: string;
+}
+
+export const files = {
+	async list(db: SupabaseClient, ring: TeamKeyring): Promise<TeamFile[]> {
+		const { data, error } = await db
+			.from("team_files")
+			.select("id, key_version, payload, created_by, created_at")
+			.eq("team_id", ring.teamId)
+			.order("created_at", { ascending: false });
+		fail(error);
+		const out: TeamFile[] = [];
+		for (const row of data ?? []) {
+			try {
+				const meta = await decryptJSON<{ name: string; type: string; size: number }>(ring, "file-meta", row.id, row);
+				out.push({ ...meta, id: row.id, keyVersion: row.key_version, createdBy: row.created_by, createdAt: row.created_at });
+			} catch {
+				/* skip rows that do not decrypt */
+			}
+		}
+		return out;
+	},
+	async upload(db: SupabaseClient, ring: TeamKeyring, file: File): Promise<void> {
+		if (file.size > FILE_LIMIT) throw new Error("Files can be at most 10 MB.");
+		if (file.size === 0) throw new Error("This file is empty.");
+		const id = globalThis.crypto.randomUUID();
+		const { blob, key_version } = await encryptBytes(ring, id, new Uint8Array(await file.arrayBuffer()));
+		const meta = await encryptJSON(ring, "file-meta", id, { name: file.name.slice(0, 200), type: file.type.slice(0, 100), size: file.size });
+		if (meta.key_version !== key_version) throw new Error("Team key changed, try again");
+		// The metadata row comes first: the storage policy only accepts uploads for your own row.
+		const { error } = await db.from("team_files").insert({ id, team_id: ring.teamId, ...meta, size_bytes: blob.length });
+		fail(error);
+		const { error: e2 } = await db.storage
+			.from(BUCKET)
+			.upload(`${ring.teamId}/${id}`, new Blob([blob], { type: "application/octet-stream" }), { contentType: "application/octet-stream" });
+		if (e2) {
+			await db.from("team_files").delete().eq("id", id);
+			throw new Error(e2.message);
+		}
+	},
+	async download(db: SupabaseClient, ring: TeamKeyring, file: TeamFile): Promise<Blob> {
+		const { data, error } = await db.storage.from(BUCKET).download(`${ring.teamId}/${file.id}`);
+		if (error || !data) throw new Error(error?.message ?? "Download failed");
+		const plain = await decryptBytes(ring, file.id, file.keyVersion, new Uint8Array(await data.arrayBuffer()));
+		return new Blob([plain], { type: file.type || "application/octet-stream" });
+	},
+	async remove(db: SupabaseClient, teamId: string, id: string): Promise<void> {
+		const { error } = await db.storage.from(BUCKET).remove([`${teamId}/${id}`]);
+		if (error) throw new Error(error.message);
+		await deleteContent(db, "team_files", id);
+	}
+};
+
+// ------------------------------------------------------------------------------------------------
+// Site owner tools (only for team creators; the database checks it)
+// ------------------------------------------------------------------------------------------------
+
+export interface DayViews {
+	day: string;
+	path: string;
+	views: number;
+}
+
+export async function siteStats(db: SupabaseClient, days = 30): Promise<DayViews[]> {
+	const { data, error } = await db.rpc("site_stats", { p_days: days });
+	fail(error);
+	return (data ?? []) as DayViews[];
+}
+
+export interface Subscriber {
+	email: string;
+	lang: string;
+	token: string;
+	created_at: string;
+}
+
+export async function newsletterExport(db: SupabaseClient): Promise<Subscriber[]> {
+	const { data, error } = await db.rpc("newsletter_export");
+	fail(error);
+	return (data ?? []) as Subscriber[];
+}

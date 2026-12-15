@@ -1,0 +1,10 @@
+---
+import View from '../../../views/GameView.astro';
+import games from '../../../data/games.json';
+
+export function getStaticPaths() {
+	return games.map((game) => ({ params: { slug: game.slug } }));
+}
+---
+
+<View lang="sk" slug={Astro.params.slug!} />

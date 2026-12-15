@@ -35,7 +35,7 @@ could try. The GitHub Actions workflow runs both before every deploy.
 ## Setting up the project (once)
 
 1. Create a free project at <https://supabase.com> (an EU region such as Frankfurt is closest).
-2. **SQL Editor → New query**: paste all of `migrations/0001_team.sql` and run it.
+2. **SQL Editor → New query**: paste all of `migrations/0001_team.sql` and run it. Then do the same with `migrations/0002_site.sql` (newsletter, visit counts, team files).
 3. **Authentication → URL Configuration**: Site URL `https://kokoau-games.github.io/team`; add the
    same address under Redirect URLs.
 4. **Authentication → Sign In / Providers → Email**: keep *Confirm email* on.
@@ -54,3 +54,14 @@ could try. The GitHub Actions workflow runs both before every deploy.
 7. Reload `/team`, create the team, and send invite links from the Members tab.
 
 Free Supabase projects pause after a week without any requests; open the dashboard to wake one up.
+
+## Site extras (0002_site.sql)
+
+- **Newsletter**: visitors call `subscribe(email, lang)`; nobody can read the list through the API except
+  team creators (`newsletter_export`, shown as "Site owner" in the Team area, with a CSV that has an
+  unsubscribe link per address: `/unsubscribe?t=<token>`).
+- **Visit counts**: `track_view(path)` adds 1 to a per-page, per-day counter. No cookies, IPs or visitor
+  data; skipped when the browser sends Do Not Track. Only team creators can read them (`site_stats`).
+- **Team files**: encrypted in the browser with the team key, stored in the private `team-files` bucket
+  as `<team id>/<file id>` (10 MB each, 300 per team). Upload needs your own `team_files` row; only the
+  uploader or the head can delete.

@@ -1,14 +1,19 @@
 ---
 import { getPagePath } from '../../constants.ts';
+import { langFromPath, localPath, otherLangPath, ui } from '../../i18n.ts';
 
+const lang = langFromPath(Astro.url.pathname);
+const t = ui[lang].nav;
+const other = otherLangPath(Astro.url.pathname);
 const navItems = [
-	{ href: '/', label: 'Home' },
-	{ href: '/games', label: 'Games' },
-	{ href: '/blog', label: 'Devlog' },
-	{ href: '/about', label: 'About' },
-	{ href: '/contact', label: 'Contact' },
+	{ href: localPath(lang, '/'), label: t.home },
+	{ href: localPath(lang, '/games'), label: t.games },
+	{ href: '/blog', label: t.devlog },
+	{ href: localPath(lang, '/press'), label: t.press },
+	{ href: localPath(lang, '/about'), label: t.about },
+	{ href: localPath(lang, '/contact'), label: t.contact },
 	// The Team link appears once the build knows the Supabase project (see supabase/README.md)
-	...(import.meta.env.PUBLIC_SUPABASE_URL ? [{ href: '/team', label: 'Team' }] : []),
+	...(import.meta.env.PUBLIC_SUPABASE_URL ? [{ href: '/team', label: t.team }] : []),
 ];
 ---
 <nav aria-label="Primary">
@@ -18,6 +23,9 @@ const navItems = [
 				<a href={item.href} aria-current={getPagePath(Astro.url.pathname) === item.href ? "page" : undefined}>{item.label}</a>
 			</li>
 		))}
+		<li>
+			<a class="lang-switch" href={other.href} hreflang={other.lang} lang={other.lang} title={ui[lang].switchLabel}>{other.lang.toUpperCase()}</a>
+		</li>
 	</ul>
 </nav>
 
@@ -36,6 +44,14 @@ nav {
 			padding-top: 1rem;
 			padding-inline-start: 1rem;
 		}
+	}
+
+	.lang-switch {
+		font-family: 'Noto Sans Mono', monospace;
+		border: 2px solid currentColor;
+		border-radius: 6px;
+		padding: 0.15rem 0.4rem;
+		margin-top: -0.2rem;
 	}
 
 	a {

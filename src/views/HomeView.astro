@@ -1,0 +1,232 @@
+---
+import { Image } from 'astro:assets';
+import { getDevlogEntries } from '../lib/devlog';
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GameCard from '../components/GameCard.astro';
+import LinkButton from '../components/LinkButton.astro';
+import CallToAction from '../components/CallToAction.astro';
+import OrganizationStructuredData from '../components/structured-data/OrganizationStructuredData.astro';
+
+import heroImage from '../assets/images/games/zasah/background.jpg';
+
+import company from '../data/company.json';
+import social from '../data/social.json';
+import games from '../data/games.json';
+import { getGameDetails } from '../data/gameDetails';
+
+import { formatDate, localPath, type Lang } from '../i18n.ts';
+
+interface Props {
+	lang: Lang;
+}
+const { lang } = Astro.props;
+const sk = lang === 'sk';
+const L = (p: string) => localPath(lang, p);
+const featured = games.find((g) => g.slug === 'zasah')!;
+
+const posts = (await getDevlogEntries()).slice(0, 3);
+---
+
+<BaseLayout title={`${company.name} | ${sk ? 'Nezávislé herné štúdio' : 'Indie game studio'}`} description={sk ? 'Malé hry zo Slovenska, pre prehliadač aj mobil.' : company.tagline}>
+	<OrganizationStructuredData slot="structured-data" />
+
+	<section class="hero">
+		<Image class="hero-bg" src={heroImage} alt="" widths={[960, 1920]} sizes="100vw" loading="eager" />
+		<div class="hero-shade"></div>
+		<div class="wrapper hero-content">
+			<p class="rec"><span class="dot"></span>REC · {company.name}</p>
+			<h1>{sk ? 'Malé hry.' : 'Small games.'}<br/><span>{sk ? 'Veľké noci.' : 'Big nights.'}</span></h1>
+			<p class="lead">{sk ? `${company.name} je jednočlenné nezávislé štúdio zo Slovenska. Robíme napäté strieľačky, letecké simulátory a horory, ktoré bežia v prehliadači aj v mobile.` : `${company.name} is a one-person indie studio from ${company.country}. We make tense shooters, flight sims and horror games that run in your browser and on your phone.`}</p>
+			<div class="hero-actions">
+				<LinkButton label={`${sk ? 'Hraj' : 'Play'} ${featured.name}`} href={featured.playURL!} />
+				<a class="ghost" href={L("/games")}>{sk ? "Všetky hry →" : "See all games →"}</a>
+			</div>
+		</div>
+	</section>
+
+	<div class="page-content wrapper">
+		<h2>{sk ? 'Naše hry' : 'Our games'}</h2>
+		<ul class="game-grid" role="list">
+			{games.map((g) => { const t = sk ? { ...g, ...g.sk } : g; return <GameCard href={L(`/games/${g.slug}`)} title={g.name} image={getGameDetails(g.slug).capsule} body={t.short} tag={g.status === 'Released' ? t.platforms.join(' · ') : t.status} />; })}
+		</ul>
+
+		{posts.length > 0 && (
+			<>
+				<h2>{sk ? 'Z devlogu' : 'From the devlog'}</h2>
+				<ul class="news" role="list">
+					{posts.map((post) => (
+						<li>
+							<a href={post.href}>
+								<time datetime={post.date.toISOString()}>{formatDate(lang, post.date, post.timeZone)}{post.itchGame && ` · ${post.itchGame} ${sk ? 'na' : 'on'} itch.io ↗`}</time>
+								<strong>{post.title}</strong>
+								<span>{post.summary}</span>
+							</a>
+						</li>
+					))}
+				</ul>
+			</>
+		)}
+	</div>
+
+	<CallToAction title={sk ? "Sleduj KOKOAU na itch.io" : "Follow KOKOAU on itch.io"} href={social.itchURL} />
+</BaseLayout>
+
+<style lang="scss">
+.hero {
+	position: relative;
+	min-height: 70vh;
+	display: flex;
+	align-items: flex-end;
+	overflow: hidden;
+	background: #050606;
+	color: #e9ece6;
+
+	:global(.hero-bg) {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+}
+
+.hero-shade {
+	position: absolute;
+	inset: 0;
+	background:
+		linear-gradient(to top, rgba(5, 6, 6, 0.95) 0%, rgba(5, 6, 6, 0.55) 45%, rgba(5, 6, 6, 0.2) 100%),
+		radial-gradient(ellipse at center, transparent 50%, rgba(0, 0, 0, 0.6) 100%);
+}
+
+.hero-content {
+	position: relative;
+	width: 100%;
+	box-sizing: border-box;
+	padding-top: 6rem;
+	padding-bottom: 3.5rem;
+
+	h1 {
+		margin: 0.5rem 0 1rem;
+		font-size: clamp(2.8rem, 7vw, 5.5rem);
+		font-weight: 800;
+		line-height: 1;
+		text-transform: uppercase;
+		letter-spacing: -0.01em;
+
+		span {
+			color: #f2c14e;
+		}
+	}
+}
+
+.rec {
+	margin: 0;
+	font-family: 'Noto Sans Mono', monospace;
+	font-size: 0.95rem !important;
+	letter-spacing: 0.12em;
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+
+	.dot {
+		width: 10px;
+		height: 10px;
+		border-radius: 50%;
+		background: #e0523f;
+		animation: blink 1.2s steps(1) infinite;
+	}
+}
+
+@keyframes blink {
+	50% {
+		opacity: 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.rec .dot {
+		animation: none;
+	}
+}
+
+.lead {
+	max-width: 60ch;
+	font-size: 1.3rem;
+	color: #d0d4cd;
+}
+
+.hero-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1.25rem;
+	align-items: center;
+	margin-top: 1.5rem;
+
+	.ghost {
+		color: #e9ece6;
+		font-weight: 700;
+		text-decoration: none;
+
+		&:hover {
+			color: #f2c14e;
+		}
+	}
+}
+
+.page-content {
+	padding-bottom: 2rem;
+
+	h2 {
+		margin-top: 2.5rem;
+	}
+}
+
+.game-grid {
+	display: flex;
+	flex-wrap: wrap;
+	margin: 0 -8px;
+	padding: 0;
+}
+
+.news {
+	margin: 0;
+	padding: 0;
+	display: grid;
+	gap: 0.75rem;
+
+	li {
+		list-style: none;
+	}
+
+	a {
+		display: grid;
+		gap: 0.2rem;
+		padding: 1rem 1.25rem;
+		border-radius: var(--radius-lg);
+		border: 1px solid var(--sys-color-outline-variant);
+		background: var(--sys-color-surface);
+		color: var(--sys-color-on-surface);
+		text-decoration: none;
+		transition: border-color 0.2s ease;
+
+		&:hover {
+			border-color: var(--sys-color-primary);
+		}
+	}
+
+	time {
+		font-size: 0.85rem;
+		color: var(--sys-color-primary);
+		font-weight: 700;
+	}
+
+	strong {
+		font-size: 1.25rem;
+	}
+
+	span {
+		color: var(--sys-color-on-surface-variant);
+	}
+}
+</style>

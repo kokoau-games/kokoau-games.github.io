@@ -1,0 +1,51 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+
+import GameCard from '../components/GameCard.astro';
+
+import company from '../data/company.json';
+import social from '../data/social.json';
+import games from '../data/games.json';
+import { getGameDetails } from '../data/gameDetails';
+
+import { localPath, type Lang } from '../i18n.ts';
+
+interface Props {
+	lang: Lang;
+}
+const { lang } = Astro.props;
+const sk = lang === 'sk';
+const L = (p: string) => localPath(lang, p);
+const tr = (g: (typeof games)[number]) => (sk ? { ...g, ...g.sk } : g);
+const released = games.filter((g) => g.status === 'Released');
+const upcoming = games.filter((g) => g.status !== 'Released');
+---
+
+<PageLayout title={sk ? 'Hry' : 'Games'} description={sk ? `Hry od ${company.name}.` : `Games made by ${company.name}.`}>
+	<Fragment slot="page-header">{sk ? 'Hry' : 'Games'}</Fragment>
+	<article slot="page-content">
+		<h2>{sk ? 'Vydané' : 'Released'}</h2>
+		<ul class="game-grid" role="list">
+			{released.map((g) => <GameCard href={L(`/games/${g.slug}`)} title={g.name} image={getGameDetails(g.slug).capsule} body={tr(g).short} tag={tr(g).platforms.join(' · ')}/>)}
+		</ul>
+		<h2>{sk ? 'Vo vývoji' : 'In development'}</h2>
+		<ul class="game-grid" role="list">
+			{upcoming.map((g) => <GameCard href={L(`/games/${g.slug}`)} title={g.name} image={getGameDetails(g.slug).capsule} body={tr(g).short} tag={tr(g).status}/>)}
+		</ul>
+		<p>{sk ? 'Všetky vydané hry sú na ' : 'All released games are on '}<a href={social.itchURL}>itch.io</a>.</p>
+	</article>
+</PageLayout>
+
+<style lang="scss">
+// Fits as many cards per row as the width allows (fixed grid columns overflowed when narrower than a card)
+.game-grid {
+	display: flex;
+	flex-wrap: wrap;
+	margin: 0 0 1rem;
+	padding: 0;
+}
+
+p {
+	margin-top: 0.5rem;
+}
+</style>

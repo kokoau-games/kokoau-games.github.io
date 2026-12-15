@@ -1,0 +1,55 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+
+import company from '../data/company.json';
+import social from '../data/social.json';
+import { localPath, type Lang } from '../i18n.ts';
+
+interface Props {
+	lang: Lang;
+}
+const { lang } = Astro.props;
+const L = (p: string) => localPath(lang, p);
+---
+
+{lang === 'sk' ? (
+<PageLayout title='O nás' description={`O štúdiu ${company.name}, nezávislom hernom štúdiu zo Slovenska.`}>
+	<Fragment slot="page-header">O nás</Fragment>
+	<article slot="page-content">
+		<p>{company.name} je jednočlenné nezávislé herné štúdio zo Slovenska. Každú hru navrhne, naprogramuje, otestuje a vydá jeden vývojár, väčšinou neskoro v noci.</p>
+
+		<h2>Čo robíme</h2>
+		<ul>
+			<li><b>Hry, ktoré sa spustia hneď.</b> Väčšina našich hier beží priamo v prehliadači, bez inštalácie. Potom prichádzajú verzie pre Android.</li>
+			<li><b>Atmosféra na prvom mieste.</b> Zrnitý obraz z bodycam kamery, západ slnka nad Tatrami, tiché mesto, kde záleží na každom zvuku.</li>
+			<li><b>Po anglicky aj po slovensky.</b> Naše hry vychádzajú v oboch jazykoch.</li>
+		</ul>
+
+		<h2>Ako to robíme</h2>
+		<p>Doterajšie hry sú postavené na <a href="https://threejs.org">Three.js</a>, často ako jediný HTML súbor. Našu hlavnú hru, Zásah Sklad 7, postupne prenášame do enginu <a href="https://godotengine.org">Godot</a>.</p>
+
+		<h2>Kde nás nájdeš</h2>
+		<p>Všetky vydané hry sú na <a href={social.itchURL}>itch.io</a>. Novinky a zákulisie sú v <a href="/blog">devlogu</a>. Ak nám chceš napísať, pozri <a href={L('/contact')}>kontakt</a>.</p>
+	</article>
+</PageLayout>
+) : (
+<PageLayout title='About' description={`About ${company.name}, an indie game studio from ${company.country}.`}>
+	<Fragment slot="page-header">About</Fragment>
+	<article slot="page-content">
+		<p>{company.name} is a one-person indie game studio from {company.country}. Every game is designed, programmed, tested and published by one developer, usually late at night.</p>
+
+		<h2>What we make</h2>
+		<ul>
+			<li><b>Games that start fast.</b> Most of our games run straight in the browser, with no install. Android builds come next.</li>
+			<li><b>Atmosphere first.</b> A grainy bodycam feed, a sunset over the Tatras, a silent town where every sound matters.</li>
+			<li><b>English and Slovak.</b> Our games ship in both languages.</li>
+		</ul>
+
+		<h2>How we make it</h2>
+		<p>Our games so far are built with <a href="https://threejs.org">Three.js</a>, often as a single HTML file. Our main game, Zásah Sklad 7, is now being ported to the <a href="https://godotengine.org">Godot</a> engine, step by step.</p>
+
+		<h2>Where to find us</h2>
+		<p>All our released games are on <a href={social.itchURL}>itch.io</a>. News and behind-the-scenes posts are in the <a href="/blog">devlog</a>. If you'd like to say hi, see the <a href={L('/contact')}>contact page</a>.</p>
+	</article>
+</PageLayout>
+)}

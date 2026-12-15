@@ -1,0 +1,218 @@
+---
+import { Image } from 'astro:assets';
+
+import PageLayout from '../layouts/PageLayout.astro';
+
+import svgLogo from '../assets/svg/logo.svg';
+
+import company from '../data/company.json';
+import social from '../data/social.json';
+import games from '../data/games.json';
+import { getGameDetails } from '../data/gameDetails';
+import { localPath, type Lang } from '../i18n.ts';
+
+interface Props {
+	lang: Lang;
+}
+const { lang } = Astro.props;
+const sk = lang === 'sk';
+const L = (p: string) => localPath(lang, p);
+const list = games.map((g) => {
+	const details = getGameDetails(g.slug);
+	return { ...(sk ? { ...g, ...g.sk } : g), details, summary: (sk ? details.sk.summary : details.summary)[0] };
+});
+---
+
+<PageLayout title={sk ? 'Pre médiá' : 'Press kit'} description={sk ? `Fakty, logo, obrázky a trailer ${company.name} pre novinárov a tvorcov.` : `Facts, logo, screenshots and trailer of ${company.name} for press and creators.`}>
+	<Fragment slot="page-header">{sk ? 'Pre médiá' : 'Press kit'}</Fragment>
+	<article slot="page-content">
+		<p>{sk
+			? 'Píšeš o našich hrách, streamuješ ich alebo robíš video? Všetko, čo potrebuješ, je tu. Obrázky, logo aj trailer môžeš voľne použiť v článkoch, videách a streamoch o našich hrách.'
+			: 'Writing about our games, streaming them or making a video? Everything you need is here. You may use the screenshots, logo and trailer freely in articles, videos and streams about our games.'}</p>
+
+		<div class="layout">
+			<section>
+				<h2>{sk ? 'O štúdiu' : 'The studio'}</h2>
+				<p>{sk
+					? `${company.name} je jednočlenné nezávislé herné štúdio zo Slovenska, založené v roku ${company.foundingYear}. Robí napäté strieľačky, letecké simulátory a horory pre prehliadač, Android a Windows, po anglicky aj po slovensky.`
+					: `${company.name} is a one-person indie game studio from ${company.country}, founded in ${company.foundingYear}. It makes tense shooters, flight sims and horror games for the browser, Android and Windows, in English and Slovak.`}</p>
+			</section>
+			<aside class="facts">
+				<dl>
+					<dt>{sk ? 'Názov' : 'Name'}</dt><dd>{company.name}</dd>
+					<dt>{sk ? 'Krajina' : 'Based in'}</dt><dd>{sk ? 'Slovensko' : company.country}</dd>
+					<dt>{sk ? 'Založené' : 'Founded'}</dt><dd>{company.foundingYear}</dd>
+					<dt>{sk ? 'Tím' : 'Team size'}</dt><dd>{sk ? '1 vývojár' : '1 developer'}</dd>
+					<dt>Web</dt><dd><a href="https://kokoau-games.github.io">kokoau-games.github.io</a></dd>
+					<dt>itch.io</dt><dd><a href={social.itchURL}>kokoau.itch.io</a></dd>
+				</dl>
+			</aside>
+		</div>
+
+		<h2>Logo</h2>
+		<div class="logos">
+			<a class="logo-tile dark" href={svgLogo.src} download="kokoau-logo.svg"><img src={svgLogo.src} alt={`${company.name} logo`} width="128" height="128" /><span>SVG</span></a>
+			<a class="logo-tile light" href="/thumbnail-256.png" download="kokoau-logo-256.png"><img src="/thumbnail-256.png" alt={`${company.name} logo`} width="128" height="128" /><span>PNG 256×256</span></a>
+		</div>
+
+		<h2>{sk ? 'Hry' : 'Games'}</h2>
+		{list.map((g) => (
+			<section class="game">
+				<h3><a href={L(`/games/${g.slug}`)}>{g.name}</a> <span class="status">{g.status}</span></h3>
+				<p>{g.summary}</p>
+				<p class="meta">{g.genre} · {g.platforms.join(', ')} · {g.price}</p>
+				{g.details.trailer && (
+					<video class="trailer" controls preload="none" playsinline poster={g.details.trailer.poster} width="1920" height="1080">
+						<source src={g.details.trailer.src} type="video/mp4" />
+					</video>
+				)}
+				{g.details.trailer && <p class="download"><a href={g.details.trailer.src} download>{sk ? 'Stiahnuť trailer (MP4, 1080p)' : 'Download trailer (MP4, 1080p)'}</a></p>}
+				<ul class="shots" role="list">
+					{[{ image: g.details.capsule, alt: `${g.name} key art` }, ...g.details.screenshots].map((s) => (
+						<li>
+							<a href={s.image.src} download title={sk ? 'Stiahnuť v plnej veľkosti' : 'Download full size'}>
+								<Image src={s.image} alt={s.alt} widths={[320, 640]} sizes="(min-width: 900px) 280px, 50vw" />
+								<span>{s.image.width}×{s.image.height}</span>
+							</a>
+						</li>
+					))}
+				</ul>
+			</section>
+		))}
+
+		<h2>{sk ? 'Kontakt' : 'Contact'}</h2>
+		<p>{sk ? 'Kľúče na recenzie, rozhovory a otázky: napíš ' : 'Review keys, interviews and questions: message '}<a href={social.itchProfileURL}>{company.name} {sk ? 'na' : 'on'} itch.io</a>.</p>
+	</article>
+</PageLayout>
+
+<style lang="scss">
+.layout {
+	display: grid;
+	gap: 0 2.5rem;
+
+	@media (min-width: 900px) {
+		grid-template-columns: minmax(0, 1fr) 300px;
+	}
+}
+
+.facts {
+	align-self: start;
+	margin-top: 1rem;
+	padding: 0.5rem 1.25rem 1rem;
+	border-radius: var(--radius-lg);
+	background: var(--sys-color-surface-container);
+	border: 1px solid var(--sys-color-outline-variant);
+
+	dt {
+		margin-top: 0.75rem;
+		font-size: 0.8rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		color: var(--sys-color-primary);
+	}
+
+	dd {
+		margin: 0.15rem 0 0;
+		font-size: 1.05rem;
+	}
+}
+
+.logos {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem;
+}
+
+.logo-tile {
+	display: grid;
+	justify-items: center;
+	gap: 0.5rem;
+	padding: 1.25rem;
+	border-radius: var(--radius-lg);
+	border: 1px solid var(--sys-color-outline-variant);
+	text-decoration: none;
+	font-weight: 700;
+
+	&.dark {
+		background: #111;
+		color: #eee;
+	}
+
+	&.light {
+		background: #f4f4f0;
+		color: #111;
+	}
+}
+
+.game {
+	margin-bottom: 2.5rem;
+
+	h3 {
+		margin-bottom: 0.25rem;
+	}
+
+	.status {
+		font-size: 0.9rem;
+		color: var(--sys-color-primary);
+		margin-inline-start: 0.5rem;
+	}
+
+	.meta {
+		font-size: 1rem !important;
+		color: var(--sys-color-on-surface-variant);
+	}
+}
+
+.trailer {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 16 / 9;
+	background: #000;
+	border-radius: var(--radius-lg);
+}
+
+.download {
+	font-size: 1rem !important;
+}
+
+.shots {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	gap: 12px;
+	padding: 0;
+
+	li {
+		list-style: none;
+		padding: 0 !important;
+	}
+
+	a {
+		display: block;
+		position: relative;
+		border-radius: var(--radius-md);
+		overflow: hidden;
+		border: 1px solid var(--sys-color-outline-variant);
+	}
+
+	img {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 16 / 9;
+		object-fit: cover;
+	}
+
+	span {
+		position: absolute;
+		right: 6px;
+		bottom: 6px;
+		padding: 0.1rem 0.4rem;
+		border-radius: 4px;
+		background: rgba(0, 0, 0, 0.7);
+		color: #fff;
+		font-size: 0.75rem;
+	}
+}
+</style>

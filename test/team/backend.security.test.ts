@@ -43,7 +43,8 @@ const TABLES = [
 	"invites",
 	"roadmap_items",
 	"mindmap_nodes",
-	"messages"
+	"messages",
+	"team_files"
 ] as const;
 
 // Plaintext written during the test; none of it may appear anywhere in the database.
@@ -136,7 +137,7 @@ suite("Team backend security", () => {
 	});
 
 	it("internal helper functions are not reachable through the API", async () => {
-		for (const fn of ["is_member", "is_head", "shares_team", "rotate_key", "content_guard"]) {
+		for (const fn of ["is_member", "is_head", "shares_team", "rotate_key", "content_guard", "is_creator", "object_team", "file_guard"]) {
 			expect((await outsider.db.rpc(fn, { t: randomUUID() })).error, fn).not.toBeNull();
 		}
 	});
@@ -193,6 +194,45 @@ suite("Team backend security", () => {
 		expect((await roadmap.list(member.db, memberTeam.ring))[0]?.title).toBe(SECRETS.roadmap);
 		expect((await mindmap.list(head.db, headTeam.ring))[0]?.text).toBe(SECRETS.mind);
 		expect((await chat.list(member.db, memberTeam.ring)).map((m) => m.text)).toEqual([SECRETS.chatA, SECRETS.chatB]);
+	});
+
+	it("team files: only members see them, uploads need your own file row, deletes are limited", async () => {
+		const objects = (a: Actor) => a.db.schema("storage").from("objects");
+		const fileId = randomUUID();
+		const name = `${teamId}/${fileId}`;
+		// The member stores an (already encrypted) file the way the app does: metadata row, then object.
+		expect((await member.db.from("team_files").insert({ id: fileId, team_id: teamId, key_version: 1, payload: "v1.x.y", size_bytes: 100 })).error).toBeNull();
+		expect((await objects(member).insert({ bucket_id: "team-files", name })).error).toBeNull();
+		expect((await objects(head).select("name").eq("name", name)).data).toHaveLength(1);
+
+		// An outsider sees nothing and cannot upload into the team's folder, not even with a row id it guessed.
+		expect((await outsider.db.from("team_files").select("*")).data).toEqual([]);
+		expect((await objects(outsider).select("name")).data).toEqual([]);
+		expect((await objects(outsider).insert({ bucket_id: "team-files", name: `${teamId}/${randomUUID()}` })).error).not.toBeNull();
+		expect((await objects(outsider).insert({ bucket_id: "team-files", name: `${teamId}/${fileId}x` })).error).not.toBeNull();
+		expect((await outsider.db.from("team_files").insert({ id: randomUUID(), team_id: teamId, key_version: 1, payload: "v1.x.y", size_bytes: 1 })).error).not.toBeNull();
+
+		// A member cannot upload an object without its own file row, or forge the uploader.
+		expect((await objects(member).insert({ bucket_id: "team-files", name: `${teamId}/${randomUUID()}` })).error).not.toBeNull();
+		const headFile = randomUUID();
+		expect((await head.db.from("team_files").insert({ id: headFile, team_id: teamId, key_version: 1, payload: "v1.x.y", size_bytes: 5 })).error).toBeNull();
+		expect((await objects(member).insert({ bucket_id: "team-files", name: `${teamId}/${headFile}` })).error).not.toBeNull();
+		expect((await member.db.from("team_files").insert({ id: randomUUID(), team_id: teamId, key_version: 1, payload: "v1.x.y", size_bytes: 5, created_by: head.id })).error).not.toBeNull();
+		expect((await member.db.from("team_files").insert({ id: randomUUID(), team_id: teamId, key_version: 1, payload: "v1.x.y", size_bytes: 20_000_000 })).error).not.toBeNull();
+		expect((await objects(head).insert({ bucket_id: "team-files", name: `${teamId}/${headFile}` })).error).toBeNull();
+
+		// Nobody overwrites files; a member cannot delete the head's file; the head can delete anyone's.
+		await objects(member).update({ name: `${teamId}/${randomUUID()}` }).eq("name", `${teamId}/${headFile}`);
+		await objects(member).delete().eq("name", `${teamId}/${headFile}`);
+		await member.db.from("team_files").delete().eq("id", headFile);
+		expect(sql(`select count(*) from storage.objects where name = '${teamId}/${headFile}'`)).toBe("1");
+		expect(sql(`select count(*) from public.team_files where id = '${headFile}'`)).toBe("1");
+		await objects(head).delete().eq("name", name);
+		expect(sql(`select count(*) from storage.objects where name = '${name}'`)).toBe("0");
+
+		// Other buckets are untouched by these policies (odd names must not break queries).
+		sql(`insert into storage.buckets (id, name) values ('other', 'other') on conflict do nothing`);
+		expect((await objects(outsider).select("name").eq("bucket_id", "other")).error).toBeNull();
 	});
 
 	it("an outsider with an account sees nothing and cannot write into the team", async () => {
@@ -289,7 +329,7 @@ suite("Team backend security", () => {
 		await removeMember(head.db, headTeam, members, member.id);
 
 		expect(await listTeams(member.db, member.me)).toEqual([]);
-		for (const table of ["teams", "team_members", "roadmap_items", "mindmap_nodes", "messages", "team_keys"] as const) {
+		for (const table of ["teams", "team_members", "roadmap_items", "mindmap_nodes", "messages", "team_keys", "team_files"] as const) {
 			const { data } = await member.db.from(table).select("*").eq("team_id", table === "teams" ? undefined : teamId);
 			const visible = (data ?? []).filter((r) => (r.team_id ?? r.id) === teamId);
 			expect(visible, `removed member sees ${table}`).toEqual([]);
@@ -311,5 +351,41 @@ suite("Team backend security", () => {
 			await chat.send(head.db, ring, `spam ${i}`).catch((e: unknown) => (error = e));
 		}
 		expect(String(error)).toMatch(/slow down/);
+	});
+
+	it("newsletter: anyone can sign up, nobody but a team creator can read the list", async () => {
+		expect((await anon().rpc("subscribe", { p_email: " Fan@Example.com ", p_lang: "sk" })).error).toBeNull();
+		expect((await anon().rpc("subscribe", { p_email: "fan@example.com" })).error).toBeNull(); // repeat: same answer
+		for (const bad of ["no-at-sign", "a@b", "<script>@x.com", "x".repeat(250) + "@example.com"]) {
+			expect((await anon().rpc("subscribe", { p_email: bad })).error, bad).not.toBeNull();
+		}
+		expect(sql(`select email || '|' || lang from public.newsletter`)).toBe("fan@example.com|sk");
+
+		expect((await anon().from("newsletter").select("*")).error).not.toBeNull();
+		expect((await outsider.db.from("newsletter").select("*")).error).not.toBeNull();
+		expect((await anon().from("newsletter").insert({ email: "x@example.com" })).error).not.toBeNull();
+		expect((await anon().rpc("newsletter_export")).error).not.toBeNull();
+		expect((await outsider.db.rpc("newsletter_export")).error?.message).toMatch(/not allowed/);
+		const list = await head.db.rpc("newsletter_export");
+		expect(list.data).toHaveLength(1);
+
+		// Unsubscribing needs the address's own random token.
+		await anon().rpc("unsubscribe", { p_token: randomUUID() });
+		expect(sql(`select count(*) from public.newsletter`)).toBe("1");
+		await anon().rpc("unsubscribe", { p_token: list.data[0].token });
+		expect(sql(`select count(*) from public.newsletter`)).toBe("0");
+	});
+
+	it("visit counts: anyone can count a page view, only a team creator can read them", async () => {
+		for (let i = 0; i < 3; i++) expect((await anon().rpc("track_view", { p_path: "/games/zasah" })).error).toBeNull();
+		await anon().rpc("track_view", { p_path: "https://evil.example/x" });
+		await anon().rpc("track_view", { p_path: "/<script>" });
+		expect(sql(`select string_agg(path || '=' || views, ',') from public.page_views`)).toBe("/games/zasah=3");
+
+		expect((await anon().from("page_views").select("*")).error).not.toBeNull();
+		expect((await anon().from("page_views").insert({ path: "/x", views: 999 })).error).not.toBeNull();
+		expect((await anon().rpc("site_stats", { p_days: 30 })).error).not.toBeNull();
+		expect((await outsider.db.rpc("site_stats", { p_days: 30 })).error?.message).toMatch(/not allowed/);
+		expect((await head.db.rpc("site_stats", { p_days: 30 })).data).toEqual([expect.objectContaining({ path: "/games/zasah", views: 3 })]);
 	});
 });

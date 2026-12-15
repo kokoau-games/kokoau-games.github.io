@@ -438,3 +438,97 @@
 .team-list li > span:first-child {
 	flex: 1 1 12rem;
 }
+
+/* Roadmap card details */
+.team-card-meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	font-size: 0.95rem !important;
+	margin: 0.25rem 0;
+}
+
+.team-overdue {
+	color: #d64545;
+	font-weight: 700;
+}
+
+/* Unread badge on the Chat tab */
+.team-badge {
+	display: inline-block;
+	min-width: 1.4em;
+	margin-inline-start: 0.4em;
+	padding: 0.1em 0.4em;
+	border-radius: 999px;
+	background: var(--sys-color-primary);
+	color: var(--sys-color-on-primary, #000);
+	font-size: 0.8em;
+	line-height: 1.2;
+	text-align: center;
+}
+
+/* Files */
+.team-upload {
+	position: relative;
+	overflow: hidden;
+	cursor: pointer;
+}
+
+.team-upload input {
+	position: absolute;
+	inset: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+
+.team-files {
+	display: grid;
+	gap: 0.5rem;
+	padding: 0;
+	margin-top: 1rem;
+}
+
+.team-files li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.75rem;
+	padding: 0.6rem 0.8rem;
+	border: 1px solid var(--sys-color-outline);
+	border-radius: 8px;
+}
+
+/* Site owner panel */
+.team-owner {
+	margin-top: 2rem;
+}
+
+.team-owner summary {
+	cursor: pointer;
+}
+
+.team-spark {
+	display: flex;
+	align-items: flex-end;
+	gap: 2px;
+	height: 80px;
+	margin: 0.5rem 0 1rem;
+}
+
+.team-spark span {
+	flex: 1;
+	background: var(--sys-color-primary);
+	border-radius: 2px 2px 0 0;
+}
+
+.team-table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.team-table th,
+.team-table td {
+	text-align: left;
+	padding: 0.3rem 0.5rem;
+	border-bottom: 1px solid var(--sys-color-outline);
+}

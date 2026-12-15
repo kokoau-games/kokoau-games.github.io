@@ -5,37 +5,97 @@
 		"altName": "Zásah Bodycam",
 		"status": "Released",
 		"genre": "Tactical shooter, horror",
-		"platforms": ["Web browser", "Android"],
+		"platforms": [
+			"Web browser",
+			"Android"
+		],
 		"tech": "Three.js (Godot 4 port in progress)",
-		"languages": ["English", "Slovak"],
+		"languages": [
+			"English",
+			"Slovak"
+		],
 		"price": "Free · Futuristic Tactical pack $2.99",
 		"short": "A realistic bodycam shooter. Breach with your squad, rescue the hostages and survive the night.",
 		"itchURL": "https://kokoau.itch.io/zsah-sklad-7",
 		"extraURL": "https://kokoau.itch.io/deluxe-bundle",
 		"extraLabel": "Futuristic Tactical pack",
-		"playURL": "https://claude.ai/artifact/ERxdT5XtJsoSqFQgumTzJK"
+		"playURL": "https://claude.ai/artifact/ERxdT5XtJsoSqFQgumTzJK",
+		"sk": {
+			"status": "Vydané",
+			"genre": "Taktická strieľačka, horor",
+			"platforms": [
+				"Webový prehliadač",
+				"Android"
+			],
+			"tech": "Three.js (prechod na Godot 4 prebieha)",
+			"languages": [
+				"Angličtina",
+				"Slovenčina"
+			],
+			"price": "Zadarmo · Futuristic Tactical pack 2,99 $",
+			"short": "Realistická bodycam strieľačka. Vtrhni dnu so svojím tímom, zachráň rukojemníkov a preži noc.",
+			"extraLabel": "Futuristic Tactical pack"
+		}
 	},
 	{
 		"slug": "sky-pilot-3d",
 		"name": "Sky Pilot 3D",
 		"status": "Released",
 		"genre": "Flight simulator",
-		"platforms": ["Windows", "Android"],
+		"platforms": [
+			"Windows",
+			"Android"
+		],
 		"tech": "Three.js",
-		"languages": ["English", "Slovak"],
+		"languages": [
+			"English",
+			"Slovak"
+		],
 		"price": "Free",
 		"short": "Fly the Tatras, land on a carrier, break the sound barrier. A 3D flight sim for PC and Android.",
-		"itchURL": "https://kokoau.itch.io/sky-pilot-3d"
+		"itchURL": "https://kokoau.itch.io/sky-pilot-3d",
+		"sk": {
+			"status": "Vydané",
+			"genre": "Letecký simulátor",
+			"platforms": [
+				"Windows",
+				"Android"
+			],
+			"tech": "Three.js",
+			"languages": [
+				"Angličtina",
+				"Slovenčina"
+			],
+			"price": "Zadarmo",
+			"short": "Preleť nad Tatrami, pristaň na lietadlovej lodi, prekonaj zvukovú bariéru. 3D letecký simulátor pre PC a Android."
+		}
 	},
 	{
 		"slug": "ticho",
 		"name": "Ticho",
 		"status": "In development",
 		"genre": "Stealth horror",
-		"platforms": ["Web browser"],
+		"platforms": [
+			"Web browser"
+		],
 		"tech": "Three.js",
-		"languages": ["Slovak"],
+		"languages": [
+			"Slovak"
+		],
 		"price": "TBA",
-		"short": "The town is empty after dark. Almost. Blind creatures hear every step and every shot. Find three fuel cans and get out."
+		"short": "The town is empty after dark. Almost. Blind creatures hear every step and every shot. Find three fuel cans and get out.",
+		"sk": {
+			"status": "Vo vývoji",
+			"genre": "Stealth horor",
+			"platforms": [
+				"Webový prehliadač"
+			],
+			"tech": "Three.js",
+			"languages": [
+				"Slovenčina"
+			],
+			"price": "Neskôr",
+			"short": "Po zotmení je mesto prázdne. Skoro. Slepé stvorenia počujú každý krok aj výstrel. Nájdi tri kanistre s palivom a zmizni."
+		}
 	}
 ]

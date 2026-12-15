@@ -26,6 +26,10 @@ export interface GameDetails {
 	features: string[];
 	/** Planned updates, grouped by period (e.g. a year). */
 	roadmap?: { period: string; items: string[] }[];
+	/** Trailer video in public/ (path), with a poster image. */
+	trailer?: { src: string; poster: string };
+	/** Slovak texts for /sk pages. */
+	sk: { summary: string[]; features: string[]; roadmap?: { period: string; items: string[] }[] };
 }
 
 export const gameDetails: Record<string, GameDetails> = {
@@ -59,7 +63,31 @@ export const gameDetails: Record<string, GameDetails> = {
 					"Release on Steam and Google Play"
 				]
 			}
-		]
+		],
+		sk: {
+			summary: [
+				"Zásah Sklad 7 je taktická policajná strieľačka z pohľadu bodycam kamery. Vedieš malý tím do tmavého skladu, nemocnice, internátu a neónového nočného klubu. Podozriví sa skrývajú v tme, rukojemníci ťa potrebujú a každý výstrel je zaznamenaný.",
+				"Hraj rýchlo s puškou, alebo podľa predpisov s taserom, beanbagom, pepperballom a putami. Hodnotenie na konci ukáže, ktorou cestou si išiel."
+			],
+			features: [
+				"Zrnitý bodycam obraz s časom, svetielkom REC a baterkou",
+				"Viac máp: sklad, nemocnica, internát a nočný klub",
+				"Smrtiaca aj nesmrtiaca výzbroj: pištole, samopal, karabína, brokovnica, presná puška, taser, beanbag, pepperball",
+				"Rukojemníci, zatýkanie a úspechy ako Bez výstrelu či Nikoho nenecháme",
+				"Skiny zbraní a voliteľný Futuristic Tactical pack: futuristický samopal VX-9, brokovnica KS-X a presná puška ARC-7 so svietiacimi prvkami, 5 skinov (Hex, Neon circuit, Plasma, Carbon, Gold) a 4 futuristické taktické uniformy",
+				"Hrá sa v prehliadači aj na Androide, po anglicky aj po slovensky"
+			],
+			roadmap: [
+				{
+					period: "2027",
+					items: [
+						"Nové zbrane zadarmo: Vityaz-SN, HK VP70Z, MCX SBR, XM7 a P90",
+						"Nové samostatné platené DLC s uniformou CIA SAG pre špeciálne operácie vojenského štýlu",
+						"Vydanie na Steame a Google Play"
+					]
+				}
+			]
+		}
 	},
 	"sky-pilot-3d": {
 		capsule: skyCapsule,
@@ -82,7 +110,21 @@ export const gameDetails: Record<string, GameDetails> = {
 			"Voiced ATC, AI traffic, dynamic weather and real time of day",
 			"Dogfights, missions, flight lessons, a career with ranks and achievements",
 			"Keyboard, mouse, gamepad, joystick or touch controls"
-		]
+		],
+		sk: {
+			summary: [
+				"Sky Pilot 3D je bezplatný 3D letecký simulátor pre Windows a Android. Vzlietni z tichého letiska v doline, preleť cez more k zasneženým Vysokým Tatrám, prekonaj s F-16 zvukovú bariéru alebo pristaň s F/A-18 Hornet na lietadlovej lodi.",
+				"V asistovanom režime ho zvládne každý. S realistickou fyzikou, štartom zo studeného a tmavého kokpitu a celými checklistami má dosť hĺbky aj pre fanúšikov simulátorov."
+			],
+			features: [
+				"7 lietadiel: Cessna 172, Extra 330, Spitfire, F-16, F/A-18 Hornet, Boeing 737-800 a hydroplán Cessna",
+				"Skutočné miesta: Vysoké Tatry, Podunajsko s Bratislavou a Viedňou, Košice a ostrov v doline",
+				"Klikateľné kokpity, štart zo studeného a tmavého stavu, checklisty, ILS a autopilot",
+				"Nahovorená riadiaca veža, AI prevádzka, dynamické počasie a skutočný čas dňa",
+				"Súboje, misie, letecké lekcie, kariéra s hodnosťami a úspechmi",
+				"Ovládanie klávesnicou, myšou, gamepadom, joystickom aj dotykom"
+			]
+		}
 	},
 	ticho: {
 		capsule: tichoCapsule,
@@ -96,7 +138,19 @@ export const gameDetails: Record<string, GameDetails> = {
 			"Optional microphone mode: the game can hear you, too",
 			"Storms that hide your noise, with rain and thunder",
 			"A whole town of houses to search"
-		]
+		],
+		sk: {
+			summary: [
+				"Ticho je stealth horor z pohľadu prvej osoby. Po zotmení je mesto prázdne. Skoro. Ulicami a domami blúdia slepé stvorenia a počujú všetko.",
+				"Na kraji mesta čaká auto. Nájdi tri kanistre s palivom a ujdi. Prehľadávaj domy a hľadaj zbrane, náboje, batérie a lekárničky, no pamätaj: každý výstrel počuje celá ulica."
+			],
+			features: [
+				"Nebezpečný je zvuk: kroky, dvere aj výstrely prilákajú stvorenia",
+				"Voliteľný režim mikrofónu: hra počuje aj teba",
+				"Búrky, ktoré prekryjú tvoj hluk, s dažďom a hromami",
+				"Celé mesto plné domov na prehľadanie"
+			]
+		}
 	}
 };
 

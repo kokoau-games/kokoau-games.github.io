@@ -1,0 +1,44 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+
+import type { Lang } from '../i18n.ts';
+
+interface Props {
+	lang: Lang;
+}
+const { lang } = Astro.props;
+const sk = lang === 'sk';
+---
+
+<PageLayout title={sk ? 'Odhlásenie z noviniek' : 'Unsubscribe'} description={sk ? 'Odhlásenie z noviniek KOKOAU.' : 'Unsubscribe from KOKOAU news.'}>
+	<Fragment slot="head"><meta name="robots" content="noindex" /></Fragment>
+	<Fragment slot="page-header">{sk ? 'Odhlásenie z noviniek' : 'Unsubscribe'}</Fragment>
+	<article slot="page-content">
+		<p id="unsub-status" data-url={import.meta.env.PUBLIC_SUPABASE_URL} data-key={import.meta.env.PUBLIC_SUPABASE_ANON_KEY}
+			data-working={sk ? 'Odhlasujem…' : 'Unsubscribing…'}
+			data-done={sk ? 'Hotovo. Tvoju e-mailovú adresu sme vymazali a už ti nič nepošleme.' : 'Done. Your email address has been deleted and you will get no more emails.'}
+			data-missing={sk ? 'Odkaz je neúplný. Použi odkaz z e-mailu.' : 'This link is incomplete. Use the link from the email.'}
+			data-error={sk ? 'Niečo sa pokazilo. Skús to neskôr alebo nám napíš.' : 'Something went wrong. Try again later or contact us.'}>
+		</p>
+	</article>
+</PageLayout>
+
+<script>
+	const el = document.getElementById('unsub-status')!;
+	const d = el.dataset;
+	const token = new URLSearchParams(location.search).get('t') ?? '';
+	// The token leaves the address bar at once.
+	history.replaceState(null, '', location.pathname);
+	if (!/^[0-9a-f-]{36}$/i.test(token)) {
+		el.textContent = d.missing ?? '';
+	} else {
+		el.textContent = d.working ?? '';
+		fetch(`${d.url}/rest/v1/rpc/unsubscribe`, {
+			method: 'POST',
+			headers: { apikey: d.key ?? '', 'Content-Type': 'application/json' },
+			body: JSON.stringify({ p_token: token })
+		})
+			.then((res) => (el.textContent = (res.ok ? d.done : d.error) ?? ''))
+			.catch(() => (el.textContent = d.error ?? ''));
+	}
+</script>

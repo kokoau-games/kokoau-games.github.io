@@ -51,7 +51,7 @@ export default defineConfig({
 		react({ compiler: true }),
 		sitemap({
 			// Old post URLs that only redirect to /blog (see src/pages/posts/[...slug].astro), and the private team page
-			filter: (page) => !new URL(page).pathname.startsWith("/posts/") && new URL(page).pathname !== "/team"
+			filter: (page) => !new URL(page).pathname.startsWith("/posts/") && !["/team", "/unsubscribe", "/sk/unsubscribe"].includes(new URL(page).pathname)
 		})
 	]
 });

@@ -1,23 +1,5 @@
 ---
-import PageLayout from '../layouts/PageLayout.astro';
-
-import company from '../data/company.json';
-import social from '../data/social.json';
+import View from '../views/ContactView.astro';
 ---
 
-<PageLayout title='Contact' description={`How to reach ${company.name}.`}>
-	<Fragment slot="page-header">Contact</Fragment>
-	<article slot="page-content">
-		<h2>Players</h2>
-		<p>Found a bug or have an idea? Leave a comment on the game's <a href={social.itchURL}>itch.io page</a>. Every comment gets read.</p>
-
-		<h2>Press and creators</h2>
-		<p>You are welcome to stream, record and write about our games. Each <a href="/games">game page</a> has a factsheet and screenshots you can use. To get in touch, message <a href={social.itchProfileURL}>{company.name} on itch.io</a>.</p>
-
-		<h2>Follow</h2>
-		<ul>
-			<li><a href={social.itchURL}>itch.io</a>: follow to get notified about new games and updates</li>
-			<li><a href="/rss.xml">RSS feed</a> of the devlog</li>
-		</ul>
-	</article>
-</PageLayout>
+<View lang="en" />

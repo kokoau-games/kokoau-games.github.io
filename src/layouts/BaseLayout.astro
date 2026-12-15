@@ -22,23 +22,49 @@ import '@fontsource/noto-sans-mono/700.css';
 import '../styles/global.scss';
 
 import { getCanonicalURL } from '../constants.ts';
+import { isTranslated, langFromPath, otherLangPath } from '../i18n.ts';
+
+const lang = langFromPath(Astro.url.pathname);
+const other = otherLangPath(Astro.url.pathname);
+const hasTwin = isTranslated(Astro.url.pathname);
+const analytics = import.meta.env.PUBLIC_SUPABASE_URL && import.meta.env.PUBLIC_SUPABASE_ANON_KEY
+	? { url: import.meta.env.PUBLIC_SUPABASE_URL, key: import.meta.env.PUBLIC_SUPABASE_ANON_KEY }
+	: null;
 
 const canonicalURLString = getCanonicalURL(Astro.url.pathname);
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width" />
 		<MetaTags title={title} description={description}/>
 		<link rel="icon" type="image/png" href="/favicon.png" /> <!-- TODO: Fix SVG version and use that instead -->
 		<link rel="canonical" href={canonicalURLString} />
+		{hasTwin && <link rel="alternate" hreflang={lang} href={canonicalURLString} />}
+		{hasTwin && <link rel="alternate" hreflang={other.lang} href={new URL(other.href, Astro.site).href} />}
 		<link rel="sitemap" href="/sitemap-index.xml" />
 		<link rel="alternate" type="application/rss+xml" title="KOKOAU devlog" href={new URL("rss.xml", Astro.site)}/>
 		<title>{title}</title>
 		<slot name="structured-data"/>
 		<script is:inline src='/scripts/theme-handler.js' />
+		{analytics && (
+			<script is:inline define:vars={analytics}>
+				// Cookie-free visit counter: one number per page per day, nothing about the visitor (see /privacy).
+				(function () {
+					if (navigator.doNotTrack === '1' || globalThis.doNotTrack === '1' || /localhost|127\.0\.0\.1/.test(location.hostname)) return;
+					var path = location.pathname.toLowerCase().replace(/\.html$/, '').replace(/\/index$/, '/').replace(/(.)\/+$/, '$1');
+					if (path.indexOf('/team') === 0 || path.indexOf('/unsubscribe') >= 0) return;
+					fetch(url + '/rest/v1/rpc/track_view', {
+						method: 'POST',
+						keepalive: true,
+						headers: { apikey: key, 'Content-Type': 'application/json' },
+						body: JSON.stringify({ p_path: path })
+					}).catch(function () {});
+				})();
+			</script>
+		)}
 		<noscript><style is:global> .js-required { display: none !important; } </style></noscript>
 	</head>
 	<body>

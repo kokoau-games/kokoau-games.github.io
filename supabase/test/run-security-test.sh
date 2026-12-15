@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Starts a throwaway Postgres + PostgREST (the API layer Supabase exposes) in Docker, applies the
-# migration and runs test/team/backend.security.test.ts against it. Everything is removed afterwards.
+# migrations and runs test/team/backend.security.test.ts against it. Everything is removed afterwards.
 #
 #   bash supabase/test/run-security-test.sh
 set -euo pipefail
@@ -30,12 +30,15 @@ done
 sleep 1
 
 docker exec -i "$DB" psql -v ON_ERROR_STOP=1 -q -U postgres < supabase/test/supabase-stub.sql
-docker exec -i "$DB" psql -v ON_ERROR_STOP=1 -q -U postgres < "${KOKOAU_MIGRATION:-supabase/migrations/0001_team.sql}"
-echo "Migration applied."
+# KOKOAU_MIGRATIONS swaps in other files (for example deliberately broken copies, to prove the tests catch them)
+for f in ${KOKOAU_MIGRATIONS:-supabase/migrations/*.sql}; do
+	docker exec -i "$DB" psql -v ON_ERROR_STOP=1 -q -U postgres < "$f"
+	echo "Applied $f"
+done
 
 docker run -d --name "$API" --network "$NET" -p "127.0.0.1:$PORT:3000" \
 	-e PGRST_DB_URI="postgres://authenticator:authenticator@$DB:5432/postgres" \
-	-e PGRST_DB_SCHEMAS=public \
+	-e PGRST_DB_SCHEMAS=public,storage \
 	-e PGRST_DB_ANON_ROLE=anon \
 	-e PGRST_JWT_SECRET="$SECRET" \
 	postgrest/postgrest:latest >/dev/null

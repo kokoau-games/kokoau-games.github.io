@@ -5,6 +5,7 @@ import { acceptInvite, canCreateTeams, createTeam, listTeams, loadOrCreateMe, ty
 import { supabase } from "@/lib/team/client";
 import { derivePasswordKeys } from "@/lib/team/crypto";
 
+import { OwnerPanel } from "./OwnerPanel";
 import { TeamView } from "./TeamView";
 import { message } from "./util";
 import "./team.css";
@@ -318,6 +319,8 @@ function Workspace({ db, me, email }: { db: SupabaseClient; me: Me; email: strin
 					)}
 				</div>
 			)}
+
+			{creator && <OwnerPanel db={db} onError={showError} />}
 		</div>
 	);
 }

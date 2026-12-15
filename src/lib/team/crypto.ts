@@ -233,6 +233,28 @@ export async function decryptJSON<T>(ring: TeamKeyring, kind: string, rowId: str
 	return JSON.parse(decoder.decode(bytes)) as T;
 }
 
+/** Files: binary AES-GCM, `iv (12 bytes) || ciphertext`, bound to the team, file id and key version. */
+export async function encryptBytes(ring: TeamKeyring, fileId: string, data: Bytes): Promise<{ blob: Bytes; key_version: number }> {
+	const key = ring.keys.get(ring.current);
+	if (!key) throw new Error("Missing current team key");
+	const iv = randomBytes(12);
+	const aad = utf8(contentAad("file", ring.teamId, fileId, ring.current));
+	const ct = new Uint8Array(await subtle.encrypt({ name: "AES-GCM", iv, additionalData: aad }, key, data));
+	const blob = new Uint8Array(12 + ct.length);
+	blob.set(iv);
+	blob.set(ct, 12);
+	return { blob, key_version: ring.current };
+}
+
+export async function decryptBytes(ring: TeamKeyring, fileId: string, version: number, blob: Bytes): Promise<Bytes> {
+	const key = ring.keys.get(version);
+	if (!key) throw new Error("Missing team key for this version");
+	if (blob.length < 28) throw new Error("File is damaged");
+	const aad = utf8(contentAad("file", ring.teamId, fileId, version));
+	const pt = await subtle.decrypt({ name: "AES-GCM", iv: blob.slice(0, 12), additionalData: aad }, key, blob.slice(12));
+	return new Uint8Array(pt);
+}
+
 // ------------------------------------------------------------------------------------------------
 // Invites
 // ------------------------------------------------------------------------------------------------
